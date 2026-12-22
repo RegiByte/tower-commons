@@ -3,6 +3,7 @@
   "scenes": [
     {
       "name": "worker",
+      "of": "renderers.atrium",
       "open": "r/atrium/#$WORKER_1",
       "size": "1100x620",
       "steps": [
@@ -16,6 +17,7 @@
     },
     {
       "name": "new-worker",
+      "of": "renderers.atrium",
       "open": "r/atrium/#$WORKER_1",
       "size": "1200x820",
       "steps": [

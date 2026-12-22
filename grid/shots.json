@@ -7,6 +7,7 @@
   "scenes": [
     {
       "name": "floor",
+      "of": "views.grid",
       "open": "#$WORKER_1",
       "size": "1180x640",
       "steps": [
@@ -22,6 +23,7 @@
     },
     {
       "name": "add-to-grid",
+      "of": "commands.add",
       "open": "#$WORKER_1",
       "size": "1180x560",
       "steps": [
@@ -38,6 +40,7 @@
     },
     {
       "name": "grid",
+      "of": "views.grid",
       "open": "#v/grid/grid/floor%3Alab",
       "size": "1280x800",
       "steps": [
@@ -53,6 +56,7 @@
     },
     {
       "name": "pick",
+      "of": "views.grid",
       "open": "#v/grid/grid/floor%3Alab",
       "size": "1280x800",
       "steps": [
@@ -70,6 +74,7 @@
     },
     {
       "name": "add",
+      "of": "views.grid",
       "open": "#v/grid/grid/floor%3Alab",
       "size": "1280x800",
       "steps": [
@@ -94,6 +99,7 @@
     },
     {
       "name": "gone",
+      "of": "views.grid",
       "open": "#v/grid/grid/floor%3Alab",
       "size": "1280x800",
       "steps": [
@@ -118,6 +124,7 @@
     },
     {
       "name": "headless",
+      "of": "views.grid",
       "open": "#v/grid/grid/floor%3Alab",
       "size": "1280x560",
       "steps": [
@@ -136,6 +143,7 @@
     },
     {
       "name": "flash",
+      "of": "views.grid",
       "open": "#v/grid/grid/floor%3Alab",
       "size": "1280x800",
       "steps": [

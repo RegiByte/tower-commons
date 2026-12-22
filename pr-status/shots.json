@@ -11,6 +11,7 @@
   "scenes": [
     {
       "name": "rows",
+      "of": "folds.card.badges",
       "open": "#$WORKER_1",
       "size": "1180x1300",
       "steps": [
@@ -39,6 +40,7 @@
     },
     {
       "name": "head",
+      "of": "folds.card.badges",
       "open": "#$WORKER_1",
       "size": "1180x1300",
       "steps": [

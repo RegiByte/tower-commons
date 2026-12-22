@@ -1,6 +1,6 @@
 {
   "id": "tabline",
-  "version": "1.0",
+  "version": "1.1",
   "title": "Tab line",
   "description": "A short line under a worker's card, like a named terminal tab: written by the user or by the worker itself.",
   "requires": { "tower": "2.0" },

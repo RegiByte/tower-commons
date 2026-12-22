@@ -26,7 +26,10 @@ The tower page, Tower 3D, the CLI and the workers have none of it.
 
 ## Add it
 
-Copy this folder anywhere outside the checkout, then add it to the config by its absolute path:
+Install it from [tower-commons](https://github.com/RegiByte/tower-commons#using-it) through the tower's `registries`
+extension: reviewed, then put in place as `extensions.atrium`.
+
+To make it your own, copy this folder anywhere and add it to the config by its absolute path:
 
 ```json
 "extensions": { "atrium": { "path": "/abs/path/to/atrium" } }
@@ -55,7 +58,7 @@ The worker's header, Brief, Changes and the rest are the tower's views, so they 
 
 Change the files in your copy; delete what you don't want. Rename it at `id` and `renderers` in `extension.json`.
 
-For types in your editor, run [`tower types .`](../../../docs/extending/library.md#types-outside-the-checkout) in your
+For types in your editor, run [`tower types .`](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#types-outside-the-checkout) in your
 copy, with a `tsconfig.json` of:
 
 ```json
@@ -64,13 +67,13 @@ copy, with a `tsconfig.json` of:
 
 Left out, and where to look:
 
-- **The palette**: `paletteEntries` of `/lib/palette.js` ([every name](../../../docs/extending/library-names.md)).
-- **A ⋯ menu for buttons that don't fit**: here they wrap. [When a region is full](../../../docs/extending/regions.md).
-- **Shown files as tabs**: they open in a browser tab. [Views by type](../../../docs/extending/views.md#views).
+- **The palette**: `paletteEntries` of `/lib/palette.js` ([every name](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library-names.md)).
+- **A ⋯ menu for buttons that don't fit**: here they wrap. [When a region is full](https://github.com/RegiByte/the-tower/blob/main/docs/extending/regions.md).
+- **Shown files as tabs**: they open in a browser tab. [Views by type](https://github.com/RegiByte/the-tower/blob/main/docs/extending/views.md#views).
 - **Terminals other than a worker's**: `shellIo` of `/lib/terminal.js` opens a shell's; the library has none for a job's.
 
-What a renderer can do: [renderers.md](../../../docs/extending/renderers.md).
+What a renderer can do: [renderers.md](https://github.com/RegiByte/the-tower/blob/main/docs/extending/renderers.md).
 
 ## Pictures
 
-`npm run tool:extension-shots -- examples/extensions/atrium` retakes them from [`shots.json`](shots.json).
+In the tower's checkout, `npm run tool:extension-shots -- <this folder>` retakes them from [`shots.json`](shots.json).

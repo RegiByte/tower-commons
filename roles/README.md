@@ -46,8 +46,11 @@ The Week draws none of it.
 
 ## Add it
 
-Copy this folder anywhere outside the checkout (so `tower update` leaves your copy alone), then add it to the config
-by its absolute path, with your roles (below):
+Install it from [tower-commons](https://github.com/RegiByte/tower-commons#using-it) through the tower's `registries`
+extension: reviewed, then put in place as `extensions.roles`. Then give it your roles (below) in
+`extensions.roles.settings`.
+
+To make it your own, copy this folder anywhere and add it to the config by its absolute path, with your roles:
 
 ```json
 "extensions": {
@@ -126,5 +129,5 @@ sets a default model.
 
 Your roles and `hireDefault` are settings, and the prompts are your floor's files: rename, drop or add roles freely.
 In your copy, reword the gate's refusal in `server.ts`. Its server imports only types from
-[the library](../../../docs/extending/library.md#the-library), and [`tower types .`](../../../docs/extending/library.md#types-outside-the-checkout)
+[the library](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#the-library), and [`tower types .`](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#types-outside-the-checkout)
 in your copy types them.

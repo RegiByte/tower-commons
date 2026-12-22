@@ -2,7 +2,7 @@
   "name": "tower-extension-files",
   "private": true,
   "type": "module",
-  "description": "The files example extension's own dependencies: in the tower's checkout they resolve from its node_modules; a copy elsewhere runs npm install here.",
+  "description": "The files extension's own dependencies, installed from package-lock.json with npm ci.",
   "dependencies": {
     "shiki": "^4.5.0"
   }

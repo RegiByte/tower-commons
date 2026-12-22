@@ -38,8 +38,10 @@ branch at once.
 
 ## Add it
 
-Copy this folder anywhere outside the checkout (so `tower update` leaves your copy alone), then add it to the config
-by its absolute path:
+Install it from [tower-commons](https://github.com/RegiByte/tower-commons#using-it) through the tower's `registries`
+extension: reviewed, then put in place as `extensions.pr-status`.
+
+To make it your own, copy this folder anywhere and add it to the config by its absolute path:
 
 ```json
 "extensions": {
@@ -126,10 +128,10 @@ worktree: with more than one, each badge names its repo (`api #12 open`), the wo
 In your copy, `TONE` in `server.ts` says how each state reads, in the tone nearest GitHub's color for it (`ready`, green, for open; `quiet` for a draft; `offered`, blue, for merged, GitHub's purple having no tone; `broken`, red, for closed), `CHECKS_BADGE` which checks get a badge, `BACKOFF` how
 long a branch with no open pull request waits, and `foldCard` writes the badges' words.
 
-Its imports come from [the library](../../../docs/extending/library.md#the-library) (`/lib/*.js`), so a copy loads at any path. To typecheck a copy, run [`tower types .`](../../../docs/extending/library.md#types-outside-the-checkout)
+Its imports come from [the library](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#the-library) (`/lib/*.js`), so a copy loads at any path. To typecheck a copy, run [`tower types .`](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#types-outside-the-checkout)
 in it, write a `tsconfig.json` of `{ "extends": "./.tower/tsconfig.json" }`, and add `@types/node`.
 
 ## Pictures
 
-`npm run tool:extension-shots -- examples/extensions/pr-status` retakes them from [`shots.json`](shots.json), with
+In the tower's checkout, `npm run tool:extension-shots -- <this folder>` retakes them from [`shots.json`](shots.json), with
 [`shots/seed/gh.sh`](shots/seed/gh.sh) standing in for `gh`: the sandbox has no GitHub.

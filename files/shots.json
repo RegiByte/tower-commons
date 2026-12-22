@@ -5,6 +5,7 @@
   "scenes": [
     {
       "name": "tab",
+      "of": "views.explorer",
       "open": "#$WORKER_1",
       "size": "1180x560",
       "steps": [
@@ -17,6 +18,7 @@
     },
     {
       "name": "code",
+      "of": "views.code",
       "open": "#$WORKER_1",
       "size": "1440x720",
       "steps": [
@@ -46,6 +48,7 @@
     },
     {
       "name": "markdown",
+      "of": "views.explorer",
       "open": "#$WORKER_1",
       "size": "1440x720",
       "steps": [

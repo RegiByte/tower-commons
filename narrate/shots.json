@@ -6,7 +6,7 @@
   ],
   "scenes": [
     {
-      "name": "tab", "open": "#$WORKER_1", "size": "1180x560",
+      "name": "tab", "of": "commands.speak", "open": "#$WORKER_1", "size": "1180x560",
       "steps": [{ "click": "button", "text": "field-notes.md" }, { "until": ".doc-more:not([hidden])" }],
       "crop": ".tab-row"
     },
@@ -33,7 +33,7 @@
       "crop": ".doc-split", "pad": 0
     },
     {
-      "name": "player", "open": "#$WORKER_1", "size": "1180x640",
+      "name": "player", "of": "views.memos", "open": "#$WORKER_1", "size": "1180x640",
       "steps": [
         { "click": "button", "text": "field-notes.md" },
         { "click": ".doc-more:not([hidden])" },
@@ -46,7 +46,7 @@
       ],
       "crop": ["[data-narrate-players]", "[data-narrate-player] .speeds"]
     },
-    { "name": "memos", "open": "#$WORKER_1", "steps": [{ "until": ".memos .memo" }], "crop": ".memos" }
+    { "name": "memos", "of": "views.memos", "open": "#$WORKER_1", "steps": [{ "until": ".memos .memo" }], "crop": ".memos" }
   ],
   "text": [{ "name": "whoami", "run": "tower whoami | grep narrate" }]
 }

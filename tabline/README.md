@@ -53,8 +53,10 @@ card for any renderer to draw.
 
 ## Add it
 
-Copy this folder anywhere outside the checkout (so `tower update` leaves your copy alone), then add it to the config
-by its absolute path:
+Install it from [tower-commons](https://github.com/RegiByte/tower-commons#using-it) through the tower's `registries`
+extension: reviewed, then put in place as `extensions.tabline`.
+
+To make it your own, copy this folder anywhere and add it to the config by its absolute path:
 
 ```json
 "extensions": {
@@ -80,10 +82,10 @@ a resumed worker keeps its line.
 
 In your copy: drop `self` or `user` from `facts.line.writable` in `extension.json` to say who may write a line.
 
-It imports nothing. A client or server you add imports from [the library](../../../docs/extending/library.md#the-library) (`/lib/*.js`), and
-[`tower types .`](../../../docs/extending/library.md#types-outside-the-checkout) in your copy types those imports.
+It imports nothing. A client or server you add imports from [the library](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#the-library) (`/lib/*.js`), and
+[`tower types .`](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#types-outside-the-checkout) in your copy types those imports.
 
 ## Pictures
 
-`npm run tool:extension-shots -- examples/extensions/tabline` retakes them from [`shots.json`](shots.json); the desk
+In the tower's checkout, `npm run tool:extension-shots -- <this folder>` retakes them from [`shots.json`](shots.json); the desk
 needs Tower 3D built, which `npm ci` does.

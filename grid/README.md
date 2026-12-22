@@ -77,8 +77,10 @@ Tower 3D, The Week, the CLI and the workers have none of it.
 
 ## Add it
 
-Copy this folder anywhere outside the checkout (so `tower update` leaves your copy alone), then add it to the config
-by its absolute path:
+Install it from [tower-commons](https://github.com/RegiByte/tower-commons#using-it) through the tower's `registries`
+extension: reviewed, then put in place as `extensions.grid`.
+
+To make it your own, copy this folder anywhere and add it to the config by its absolute path:
 
 ```json
 "extensions": {
@@ -117,10 +119,10 @@ code (`settingsOf`, `floorSettingsOf`) and the bar's button writes through the c
 In your copy, `client/grid.js` holds it all: `MAX` and `STYLE` for how many cells and how they sit, `ACTS` for what a
 cell's head offers, `FLASH` for which attentions flash and how fast, `CAP` for the id a renamed copy goes by, `seed` for which workers a new grid opens with.
 
-Its imports come from [the library](../../../docs/extending/library.md#the-library) (`/lib/*.js`), so a copy loads at any path. To have your editor read them in a
-copy, run [`tower types .`](../../../docs/extending/library.md#types-outside-the-checkout) in it and write a `tsconfig.json` of
+Its imports come from [the library](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#the-library) (`/lib/*.js`), so a copy loads at any path. To have your editor read them in a
+copy, run [`tower types .`](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#types-outside-the-checkout) in it and write a `tsconfig.json` of
 `{ "extends": "./.tower/tsconfig.json", "compilerOptions": { "allowJs": true } }`.
 
 ## Pictures
 
-`npm run tool:extension-shots -- examples/extensions/grid` retakes them from [`shots.json`](shots.json).
+In the tower's checkout, `npm run tool:extension-shots -- <this folder>` retakes them from [`shots.json`](shots.json).

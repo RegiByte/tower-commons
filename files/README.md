@@ -50,17 +50,19 @@ Tower 3D, The Week and the workers' guidance have none of it. Editing is out on 
 
 ## Add it
 
-Run it from the tower's checkout, so `tower update` brings it with the tower it works with
-(`realpath $(which tower)` is `<the tower's checkout>/src/mod/bin/tower`):
+Install it from [tower-commons](https://github.com/RegiByte/tower-commons#using-it) through the tower's `registries`
+extension: reviewed, then put in place as `extensions.files`. Its review lists Shiki, its one dependency,
+and installing it takes your acknowledgement of that dependency, whose code no review reads; `npm ci` then installs it
+from the lockfile.
+
+To make it your own, copy this folder anywhere and add it to the config by its absolute path, after `npm ci` in the copy (its
+`package.json` names Shiki):
 
 ```json
 "extensions": {
-  "files": { "path": "<the tower's checkout>/examples/extensions/files" }
+  "files": { "path": "/abs/path/to/files" }
 }
 ```
-
-To make it your own, copy the folder outside the checkout, run `npm install` in the copy (its `package.json` names
-Shiki), and add it by the copy's path.
 
 ## What it needs from you
 
@@ -85,10 +87,10 @@ the rest. A view of yours on `file` takes code over with one config line:
 In a copy: another language is a file `client/langs/<id>.ts` re-exporting `shiki/langs/<id>.mjs` and a line in
 `client/code.ts`'s maps, which also holds the themes.
 
-Its imports come from [the library](../../../docs/extending/library.md#the-library) (`/lib/*.js`), so a copy loads at any path. To typecheck a copy, run [`tower types .`](../../../docs/extending/library.md#types-outside-the-checkout)
+Its imports come from [the library](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#the-library) (`/lib/*.js`), so a copy loads at any path. To typecheck a copy, run [`tower types .`](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#types-outside-the-checkout)
 in it, write a `tsconfig.json` of `{ "extends": "./.tower/tsconfig.json" }`, and add `@types/node`.
 
 ## Pictures
 
-`npm run tool:extension-shots -- examples/extensions/files` retakes them from [`shots.json`](shots.json), on a
+In the tower's checkout, `npm run tool:extension-shots -- <this folder>` retakes them from [`shots.json`](shots.json), on a
 made-up project that `shots/seed/seed.sh` commits into the sandbox.

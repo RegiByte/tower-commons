@@ -54,9 +54,11 @@ Tower 3D draws the line on a worker's desk, as it does tab line's.
 
 ## Add it
 
-Copy this folder anywhere outside the checkout (so `tower update` leaves your copy alone), then add it to the config
-by its absolute path, in place of tab line: while both provide `tabline`, both are refused, so remove tab line's entry
-or turn it off with `"off": true`.
+Install it from [tower-commons](https://github.com/RegiByte/tower-commons#using-it) through the tower's `registries`
+extension: reviewed, then put in place as `extensions.tabline-remind`. It takes tab line's place: while both provide `tabline`, both are
+refused, so uninstall tab line or turn it off with `"off": true` first.
+
+To make it your own, copy this folder anywhere and add it to the config by its absolute path:
 
 ```json
 "extensions": {
@@ -94,9 +96,9 @@ key `TOWER_TABLINE_REMIND=prompt`. `runtimes.claude.plugins` names its Claude pl
 In your copy: reword the brief in `server.ts` (`HOW`) and the reminder in `plugin/hooks/remind.md`; drop `self` or
 `user` from `facts.line.writable` to say who may write a line.
 
-Its server imports only types, from [the library](../../../docs/extending/library.md#the-library) (`/lib/*.js`), and
-[`tower types .`](../../../docs/extending/library.md#types-outside-the-checkout) in your copy types them.
+Its server imports only types, from [the library](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#the-library) (`/lib/*.js`), and
+[`tower types .`](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#types-outside-the-checkout) in your copy types them.
 
 ## Pictures
 
-`npm run tool:extension-shots -- examples/extensions/tabline-remind` retakes them from [`shots.json`](shots.json).
+In the tower's checkout, `npm run tool:extension-shots -- <this folder>` retakes them from [`shots.json`](shots.json).

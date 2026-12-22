@@ -13,11 +13,14 @@ Its one line of guidance is in `tower whoami`, so a worker knows it is there bef
 
 ## Add it
 
-Copy the folder and name it in the config, then start a new session: a session is given its skills when it starts, so
-ones already running don't get it.
+Install it from [tower-commons](https://github.com/RegiByte/tower-commons#using-it) through the tower's `registries`
+extension: reviewed, then put in place as `extensions.handoff`. Start a new session after: a session is given its skills when it
+starts, so ones already running don't get it.
+
+To make it your own, copy this folder anywhere and add it to the config by its absolute path:
 
 ```json
-{ "extensions": { "handoff": { "path": "/Users/you/code/handoff" } } }
+{ "extensions": { "handoff": { "path": "/abs/path/to/handoff" } } }
 ```
 
 ## What it needs from you
@@ -30,4 +33,4 @@ Edit `skills/note/SKILL.md`: its `description` says when a worker reaches for it
 skills as you like, each a folder under `skills/`. Off on a floor
 (`"projects": { "<floor>": { "capabilities": { "handoff": { "off": true } } } }`), its sessions don't load it. How this
 works:
-[An extension's skills](../../../docs/extending/extensions.md#an-extensions-skills).
+[An extension's skills](https://github.com/RegiByte/the-tower/blob/main/docs/extending/extensions.md#an-extensions-skills).

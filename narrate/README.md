@@ -76,8 +76,10 @@ Tower 3D, The Week and the CLI draw none of it.
 
 ## Add it
 
-Copy this folder anywhere outside the checkout (so `tower update` leaves your copy alone), then add it to the config
-by its absolute path:
+Install it from [tower-commons](https://github.com/RegiByte/tower-commons#using-it) through the tower's `registries`
+extension: reviewed, then put in place as `extensions.narrate`.
+
+To make it your own, copy this folder anywhere and add it to the config by its absolute path:
 
 ```json
 "extensions": {
@@ -148,10 +150,10 @@ arrive while its page is the one you used last.
 - **In your copy**: where Listen appears is `commands.speak.on` and `accepts` in `extension.json`, and how a memo is
   drawn and said is `client/memos.js`.
 
-Its imports come from [the library](../../../docs/extending/library.md#the-library) (`/lib/*.js`), so a copy loads at any path. To typecheck a copy, run [`tower types .`](../../../docs/extending/library.md#types-outside-the-checkout)
+Its imports come from [the library](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#the-library) (`/lib/*.js`), so a copy loads at any path. To typecheck a copy, run [`tower types .`](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#types-outside-the-checkout)
 in it, write a `tsconfig.json` of `{ "extends": "./.tower/tsconfig.json" }`, and add `@types/node`.
 
 ## Pictures
 
-`npm run tool:extension-shots -- examples/extensions/narrate` retakes them from [`shots.json`](shots.json),
+In the tower's checkout, `npm run tool:extension-shots -- <this folder>` retakes them from [`shots.json`](shots.json),
 voiced by `voices/say.sh`.

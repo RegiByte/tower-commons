@@ -1,0 +1,52 @@
+{
+  "settings": { "voice": { "command": ["$EXT/voices/say.sh"] } },
+  "seed": [
+    "cp $EXT/shots/seed/field-notes.md $TOWER_SANDBOX/lab/ && tower show $TOWER_SANDBOX/lab/field-notes.md",
+    "tower x narrate memo --text 'The search fix is ready for your review.'"
+  ],
+  "scenes": [
+    {
+      "name": "tab", "open": "#$WORKER_1", "size": "1180x560",
+      "steps": [{ "click": "button", "text": "field-notes.md" }, { "until": ".doc-more:not([hidden])" }],
+      "crop": ".tab-row"
+    },
+    {
+      "name": "sections", "open": "#$WORKER_1", "size": "1180x640",
+      "steps": [
+        { "click": "button", "text": "field-notes.md" },
+        { "click": ".doc-more:not([hidden])" },
+        { "until": ".doc-more-pop button", "text": "From here" },
+        { "eval": "document.querySelector('.toasts').style.visibility = 'hidden'" }
+      ],
+      "crop": ".doc-split", "pad": 0
+    },
+    {
+      "name": "subsections", "open": "#$WORKER_1", "size": "1180x640",
+      "steps": [
+        { "click": "button", "text": "field-notes.md" },
+        { "click": ".doc-contents [data-doc-entry]", "text": "The supply boat" },
+        { "wait": 300 },
+        { "click": ".doc-more[aria-label*='The supply boat']:not([hidden])" },
+        { "until": ".doc-more-pop button", "text": "From here" },
+        { "eval": "document.querySelector('.toasts').style.visibility = 'hidden'" }
+      ],
+      "crop": ".doc-split", "pad": 0
+    },
+    {
+      "name": "player", "open": "#$WORKER_1", "size": "1180x640",
+      "steps": [
+        { "click": "button", "text": "field-notes.md" },
+        { "click": ".doc-more:not([hidden])" },
+        { "click": ".doc-more-pop button", "text": "From here" },
+        { "until": "[data-narrate-player]", "text": "Listening" },
+        { "until": ".doc-more.marked" },
+        { "click": "[data-narrate-player] .speed" },
+        { "until": "[data-narrate-player] .speeds[data-placed]", "text": "1.7" },
+        { "eval": "document.querySelector('.toasts').style.visibility = 'hidden'" }
+      ],
+      "crop": ["[data-narrate-players]", "[data-narrate-player] .speeds"]
+    },
+    { "name": "memos", "open": "#$WORKER_1", "steps": [{ "until": ".memos .memo" }], "crop": ".memos" }
+  ],
+  "text": [{ "name": "whoami", "run": "tower whoami | grep narrate" }]
+}

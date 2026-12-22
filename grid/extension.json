@@ -1,0 +1,50 @@
+{
+  "id": "grid",
+  "version": "2.5",
+  "title": "Grid",
+  "description": "Up to four workers side by side in the main pane, each one's worker view: its tabs, and its head when shown.",
+  "requires": { "tower": "2.0" },
+  "client": "client",
+  "settings": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "flash": {
+        "x-settings": "alerts",
+        "title": "A waiting cell",
+        "type": "string",
+        "oneOf": [
+          { "const": "off", "title": "Off", "description": "A cell shows nothing more while its worker waits on you." },
+          { "const": "steady", "title": "Steady", "description": "A steady ring in the colour of its attention while its worker waits on you." },
+          { "const": "blink", "title": "Blink", "description": "A blinking ring in the colour of its attention while its worker waits on you; reduced motion blinks it once." }
+        ],
+        "default": "off",
+        "description": "How a cell shows that its worker waits on you. A floor's own value wins on its grid."
+      }
+    }
+  },
+  "views": {
+    "grid": {
+      "module": "grid.js",
+      "export": "mount",
+      "on": ["floor", "board"],
+      "shows": ["card"],
+      "scales": ["pane"],
+      "needs": ["region", "display"],
+      "regions": ["card.cell"],
+      "words": { "label": "Grid", "hint": "Workers side by side, each with its tabs" },
+      "keys": ["Meta+Shift+G"]
+    }
+  },
+  "regions": {
+    "card.cell": { "subject": "card", "holds": ["views"], "scale": "cell", "arity": "one", "description": "a grid's cell: one worker's view" }
+  },
+  "commands": {
+    "add": {
+      "module": "grid.js",
+      "export": "add",
+      "on": ["card"],
+      "words": { "label": "Add to grid", "hint": "Put this worker in its floor's grid" }
+    }
+  }
+}

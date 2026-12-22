@@ -1,0 +1,165 @@
+{
+  "workers": 5,
+  "seed": [
+    "curl -s --unix-socket \"$TOWER_SANDBOX/hooks.sock\" -d '{\"hook_event_name\":\"Stop\",\"stop_hook_active\":false,\"last_assistant_message\":\"The migration is written.\",\"background_tasks\":[],\"session_crons\":[]}' http://host/hooks/$WORKER_3 >/dev/null",
+    "curl -s --unix-socket \"$TOWER_SANDBOX/hooks.sock\" -d '{\"hook_event_name\":\"PermissionRequest\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"npm run migrate\"}}' http://host/hooks/$WORKER_4 >/dev/null"
+  ],
+  "scenes": [
+    {
+      "name": "floor",
+      "open": "#$WORKER_1",
+      "size": "1180x640",
+      "steps": [
+        {
+          "until": ".floor .adds button",
+          "text": "Open Grid"
+        }
+      ],
+      "crop": [
+        ".floor .sign",
+        ".floor .adds"
+      ]
+    },
+    {
+      "name": "add-to-grid",
+      "open": "#$WORKER_1",
+      "size": "1180x560",
+      "steps": [
+        {
+          "until": ".bar-top button",
+          "text": "Add to grid"
+        },
+        {
+          "until": ".bar-top .pill [data-since]",
+          "text": "s"
+        }
+      ],
+      "crop": ".bar-top"
+    },
+    {
+      "name": "grid",
+      "open": "#v/grid/grid/floor%3Alab",
+      "size": "1280x800",
+      "steps": [
+        {
+          "until": ".grid-cell:nth-child(4) .bar-info .call"
+        },
+        {
+          "until": ".grid-cell:nth-child(4) .pill [data-since]",
+          "text": "s"
+        }
+      ],
+      "crop": "[data-view=\"grid/grid\"]"
+    },
+    {
+      "name": "pick",
+      "open": "#v/grid/grid/floor%3Alab",
+      "size": "1280x800",
+      "steps": [
+        {
+          "click": ".grid-cell:first-child .lead .pick"
+        },
+        {
+          "until": ".bar-pick:popover-open [data-pick]"
+        }
+      ],
+      "crop": [
+        ".grid-cell:first-child .bar-top",
+        ".bar-pick:popover-open"
+      ]
+    },
+    {
+      "name": "add",
+      "open": "#v/grid/grid/floor%3Alab",
+      "size": "1280x800",
+      "steps": [
+        {
+          "until": ".grid-cell:nth-child(3) .bar-info .call"
+        },
+        {
+          "eval": "document.querySelectorAll('.grid-cell').length === 4 && document.querySelector('.grid-cell:last-child [aria-label=\"Take it out of the grid\"]').click()"
+        },
+        {
+          "click": "[data-grid-open-add]",
+          "text": "Add worker"
+        },
+        {
+          "until": ".grid-add:popover-open [data-grid-add]"
+        }
+      ],
+      "crop": [
+        ".grid-bar",
+        ".grid-add"
+      ]
+    },
+    {
+      "name": "gone",
+      "open": "#v/grid/grid/floor%3Alab",
+      "size": "1280x800",
+      "steps": [
+        {
+          "until": ".grid-cell:nth-child(3) .bar-info .call"
+        },
+        {
+          "eval": "(() => { const ids = [...document.querySelectorAll('.grid-cell')].map((c) => c.dataset.cell); ids[3] = 'SPENT-00'; localStorage.setItem(Object.keys(localStorage).find((k) => k.startsWith('tower-store:') && k.includes('grid') && k.endsWith('cells.floor:lab')) ?? 'tower-store:view.grid/grid.cells.floor:lab', JSON.stringify(ids)); location.reload() })()"
+        },
+        {
+          "click": "[data-grid-fill-open]",
+          "text": "Pick a worker"
+        },
+        {
+          "until": ".grid-add:popover-open [data-grid-fill]"
+        }
+      ],
+      "crop": [
+        ".grid-cell:last-child",
+        ".grid-add:popover-open"
+      ]
+    },
+    {
+      "name": "headless",
+      "open": "#v/grid/grid/floor%3Alab",
+      "size": "1280x560",
+      "steps": [
+        {
+          "until": ".grid-cell:nth-child(3) .call"
+        },
+        {
+          "eval": "document.querySelector('[data-grid-heads]').textContent === 'Hide heads' && document.querySelector('[data-grid-heads]').click()"
+        },
+        {
+          "until": "[data-grid-heads]",
+          "text": "Show heads"
+        }
+      ],
+      "crop": "[data-view=\"grid/grid\"]"
+    },
+    {
+      "name": "flash",
+      "open": "#v/grid/grid/floor%3Alab",
+      "size": "1280x800",
+      "steps": [
+        {
+          "until": "[data-grid-flash]"
+        },
+        {
+          "eval": "(async () => { const b = document.querySelector('[data-grid-flash]'); while (!b.textContent.endsWith('blink')) { const was = b.textContent; b.click(); while (b.textContent === was) await new Promise((r) => setTimeout(r, 50)) } })()"
+        },
+        {
+          "until": ".grid-cell[data-flash=\"ready\"] .bar-info .call"
+        },
+        {
+          "until": ".grid-cell[data-flash=\"needs\"] .bar-info .call"
+        },
+        {
+          "until": ".grid-cell:nth-child(4) .pill [data-since]",
+          "text": "s"
+        },
+        {
+          "eval": "document.getAnimations().filter((a) => a.animationName === 'grid-flash').forEach((a) => { a.pause(); a.currentTime = 0 })"
+        }
+      ],
+      "crop": "[data-view=\"grid/grid\"]"
+    }
+  ]
+}

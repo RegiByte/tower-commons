@@ -33,7 +33,7 @@
       "crop": ".doc-split", "pad": 0
     },
     {
-      "name": "player", "of": "views.memos", "open": "#$WORKER_1", "size": "1180x640",
+      "name": "player", "open": "#$WORKER_1", "size": "1180x640",
       "steps": [
         { "click": "button", "text": "field-notes.md" },
         { "click": ".doc-more:not([hidden])" },

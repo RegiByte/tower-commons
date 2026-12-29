@@ -7,6 +7,8 @@ offered through its `registries` extension.
 
 - [`atrium`](atrium/): a small renderer to start yours from, at `/r/atrium/`: the floors, and a worker with its tabs,
   its terminal and the buttons extensions add, in plain JavaScript with no build.
+- [`colors`](colors/): a colour for each worker, from its title or set by hand, as a square before its title or a
+  pastel wash over its card.
 - [`files`](files/): a Files tab on every worker, its checkout as a tree with git's marks, a file opened beside it, code
   highlighted by Shiki (its one dependency).
 - [`grid`](grid/): up to four workers' terminals side by side in the main pane, kept per floor across reloads.

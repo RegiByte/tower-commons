@@ -4,7 +4,9 @@
   "title": "Worker colours",
   "description": "A colour for each worker, from its title or set by hand: a square before its title, or a pastel wash over its card.",
   "requires": {
-    "tower": "2.%NEXT:tower%",
+    "tower": "2.%NEXT:tower%"
+  },
+  "wants": {
     "titles": "1.0"
   },
   "server": "server.ts",
@@ -21,7 +23,7 @@
         "default": "swatch",
         "x-settings": "extensions",
         "title": "How a colour shows",
-        "description": "swatch: a small square before the worker's title. wash: the square and a pastel wash over its card, never on a card that needs you."
+        "description": "swatch: a small square before the worker's title. wash: the square and a pastel wash over its card, never on a card that needs you, which is drawn louder while washes show."
       },
       "hues": {
         "type": "object",

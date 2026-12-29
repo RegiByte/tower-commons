@@ -55,7 +55,7 @@ const asksOf = (problems: Problem[], at: string, subject: string, since: number)
     title: `Colour rule ${index} is skipped`,
     hint: `${at}.rules.${index}: ${message}. The other rules still apply.`,
     since,
-    sound: 'wait',
+    sound: 'offer',
     actions: [],
   }))
 

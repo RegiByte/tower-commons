@@ -63,15 +63,16 @@ Each path takes one or more predicates, all of which must pass:
 - `prefix`: the value is a string that starts with this.
 - `matches`: the value is a string this regular expression (JavaScript's, with the `u` flag) finds anywhere in;
   anchor it with `^` and `$` to match the whole. It covers what the other two don't: a suffix, a word anywhere, either
-  of several, any case (`[Rr]eview`).
+  of several, any case (`[Rr]eview`). Keep patterns simple: they run on every card each time the board is built, inside
+  the tower, so one that backtracks badly (`^(a+)+$`) on a long value stalls the whole tower.
 
 `hues` is the narrow form of a rule, `equals` on the title, and is checked first: `"hues": { "PR lander": "moss" }`
 does what `{ "when": { "x.titles.title": { "equals": "PR lander" } }, "hue": "moss" }` would, and also matches a worker
 with no title whose opening line is `PR lander`. Write new colours as rules.
 
 A rule colours does not read (an unknown predicate, a hue that is none of the ten nor `#rrggbb`, a regular expression
-that doesn't parse, a `when` naming no path) is skipped, and the rest still apply. Each skipped rule is said as an
-ask, naming its place in the config and why: on the board for the system's settings, on the floor for a floor's own
+that doesn't parse, a `when` naming no path) is skipped, and the rest still apply. Each skipped rule is said as a
+quiet ask (it offers, never rings, since nothing waits on it), naming its place in the config and why: on the board for the system's settings, on the floor for a floor's own
 rules. A floor that sets `rules` replaces the system's list whole.
 
 ## Checking it

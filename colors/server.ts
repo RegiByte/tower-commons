@@ -1,8 +1,9 @@
 /**
- * Worker colours: a colour on each worker's card, read from what Titles publishes. In order: the colour set by hand
- * (the newest `hue` fact over the worker's lineage, so it outlives a retitle and a resume), else the settings' colour for
- * its exact title, else a named hue picked from its title's words, so the same title is always the same colour. A worker
- * with no title, set or from its first prompt, and none set by hand has no colour.
+ * Worker colours: a colour on each worker's card. In order: the colour set by hand (the newest `hue` fact over the
+ * worker's lineage, so it outlives a retitle and a resume), else the settings' colour for its exact title, else a named
+ * hue picked from its title's words, so the same title is always the same colour. The title is the one Titles publishes
+ * when it runs, else the opening line of the worker's first prompt. A worker with no title and no colour set by hand has
+ * no colour.
  */
 import type { Card } from '/lib/board.js'
 import type { FoldCtx, Start } from '/lib/extension.js'

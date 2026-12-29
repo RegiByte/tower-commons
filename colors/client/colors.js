@@ -1,8 +1,9 @@
 /**
  * Worker colours' one command, Set colour…: a modal dialog on a fine pointer and a bottom sheet on touch, offering
- * "Automatic, from its title", the ten named hues and Custom… as one radio group, then Save and Cancel. Custom shows the
- * browser's own colour picker beside a hex field, with the colour as it will draw on a dark card and a light one. Save
- * writes the worker's `colors.hue` fact through its door; Automatic writes null, giving back the colour from its title.
+ * "Automatic, from your settings or its title", the ten named hues and Custom… as one radio group, then Save and Cancel.
+ * Custom shows the browser's own colour picker beside a hex field, with the colour as it will draw on a dark card and a
+ * light one. Save writes the worker's `colors.hue` fact through its door; Automatic writes null, giving back the colour
+ * from the settings or the title.
  */
 import '/lib-ui/dialog.js'
 import '/lib-ui/drawer.js'
@@ -42,6 +43,7 @@ const sourceLine = (part, nameOf) => {
   if (!part) return 'No colour yet: give it a title, or pick one.'
   if (part.from === 'title') return 'Automatic, from its title.'
   if (part.from === 'setting') return 'From the colour your settings give its title.'
+  if (part.from === 'rule') return `From rule ${part.rule} of your settings.`
   return part.by === 'user' ? 'Set by you.' : part.by ? `Set by ${nameOf(part.by) ?? 'a worker'}.` : 'Set by hand.'
 }
 
@@ -51,7 +53,7 @@ const formHtml = (callsign, current, hex, line) => {
     `<label class="opt">${chip}<input type="radio" name="hue" value="${value}"${value === current ? ' checked' : ''}>${esc(label)}</label>`
   return `<form class="colors-form" method="dialog"><style>${STYLE}</style>
     <fieldset><legend>${esc(callsign)}'s colour</legend>
-      ${opt('auto', 'Automatic, from its title', '<span class="chip auto" aria-hidden="true"></span>')}
+      ${opt('auto', 'Automatic, from your settings or its title', '<span class="chip auto" aria-hidden="true"></span>')}
       ${Object.keys(HUES).map((name) => opt(name, name[0].toUpperCase() + name.slice(1), `<span class="chip" aria-hidden="true" style="--hue:${HUES[name]}"></span>`)).join('')}
       ${opt('custom', 'Custom…', `<span class="chip" aria-hidden="true" style="--hue:${hex}"></span>`)}
     </fieldset>

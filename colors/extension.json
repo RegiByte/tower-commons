@@ -1,13 +1,14 @@
 {
   "id": "colors",
-  "version": "1.0",
+  "version": "1.1",
   "title": "Worker colours",
-  "description": "A colour for each worker, from its title or set by hand: a square before its title, or a pastel wash over its card.",
+  "description": "A colour for each worker, from its title, rules on its card or set by hand: a square before its title, or a pastel wash over its card.",
   "requires": {
     "tower": "2.193"
   },
   "wants": {
-    "titles": "1.0"
+    "titles": "1.0",
+    "roles": "1.1"
   },
   "server": "server.ts",
   "client": "client",
@@ -32,7 +33,13 @@
           "type": "string",
           "pattern": "^(teal|violet|rose|gold|olive|steel|plum|moss|sand|coral|#[0-9a-fA-F]{6})$"
         },
-        "description": "A title's colour by its exact text, one of the ten named hues or #rrggbb. Other titles take a named hue from their words."
+        "description": "A title's colour by its exact text, one of the ten named hues or #rrggbb, checked before rules. Rules are the general form: this is a rule on the title with equals."
+      },
+      "rules": {
+        "type": "array",
+        "default": [],
+        "items": {},
+        "description": "Colours from what a card holds, checked in order after hues, the first that matches giving its colour: each { \"when\": { \"<dotted path on the card>\": { \"equals\" | \"prefix\" | \"matches\": … } }, \"hue\": \"<named hue or #rrggbb>\" }. Every path in a rule's when must match. A path reads a card's own fields (callsign, project, opening, runtime, checkout) or the parts of titles and roles (x.titles.title, x.roles.role); any other extension's part is never there to match. A rule in a shape colours doesn't read is skipped and said in Waiting on you, the other rules still applying."
       }
     }
   },
@@ -57,22 +64,37 @@
         "required": [
           "from"
         ],
-        "description": "Where the card's colour comes from: set by hand (by: who set it, user or a worker's session), the settings' colour for its title, or picked from its title's words.",
+        "description": "Where the card's colour comes from: set by hand (by: who set it, user or a worker's session), the settings' colour for its title, a rule of the settings (rule: its place in the list, from 0), or picked from its title's words.",
         "properties": {
           "from": {
             "enum": [
               "hand",
               "setting",
+              "rule",
               "title"
             ]
           },
           "by": {
             "type": "string"
+          },
+          "rule": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },
       "adds": [
         "hue"
+      ]
+    },
+    "floor": {
+      "adds": [
+        "asks"
+      ]
+    },
+    "board": {
+      "adds": [
+        "asks"
       ]
     }
   },

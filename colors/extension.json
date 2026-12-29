@@ -4,7 +4,7 @@
   "title": "Worker colours",
   "description": "A colour for each worker, from its title or set by hand: a square before its title, or a pastel wash over its card.",
   "requires": {
-    "tower": "2.%NEXT:tower%"
+    "tower": "2.193"
   },
   "wants": {
     "titles": "1.0"

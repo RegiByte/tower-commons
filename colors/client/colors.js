@@ -15,7 +15,7 @@ const STYLE = `.colors-form { display: grid; gap: var(--sp-l); min-width: min(34
 .colors-form .opt { position: relative; display: flex; align-items: center; gap: var(--sp-m); min-height: var(--control); padding: 0 var(--sp-m); border-radius: var(--radius-control); cursor: pointer; }
 .colors-form .opt:hover { background: var(--panel-2); }
 .colors-form .opt:has(input:checked) { background: var(--selected-fill); font-weight: 600; }
-.colors-form .opt:has(input:focus-visible) { outline: 2px solid var(--focus, var(--ink)); outline-offset: -2px; }
+.colors-form .opt:focus-within { outline: 2px solid var(--focus, var(--ink)); outline-offset: -2px; }
 .colors-form .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .colors-form .chip { flex: none; width: 1em; height: 1em; border-radius: var(--radius-s); background: var(--hue); }
 .colors-form .chip.auto { background: conic-gradient(${Object.values(HUES).join(', ')}); }

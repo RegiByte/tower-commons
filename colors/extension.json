@@ -1,0 +1,94 @@
+{
+  "id": "colors",
+  "version": "1.0",
+  "title": "Worker colours",
+  "description": "A colour for each worker, from its title or set by hand: a square before its title, or a pastel wash over its card.",
+  "requires": {
+    "tower": "2.%NEXT:tower%",
+    "titles": "1.0"
+  },
+  "server": "server.ts",
+  "client": "client",
+  "settings": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "look": {
+        "enum": [
+          "swatch",
+          "wash"
+        ],
+        "default": "swatch",
+        "x-settings": "extensions",
+        "title": "How a colour shows",
+        "description": "swatch: a small square before the worker's title. wash: the square and a pastel wash over its card, never on a card that needs you."
+      },
+      "hues": {
+        "type": "object",
+        "default": {},
+        "additionalProperties": {
+          "type": "string",
+          "pattern": "^(teal|violet|rose|gold|olive|steel|plum|moss|sand|coral|#[0-9a-fA-F]{6})$"
+        },
+        "description": "A title's colour by its exact text, one of the ten named hues or #rrggbb. Other titles take a named hue from their words."
+      }
+    }
+  },
+  "facts": {
+    "hue": {
+      "description": "The worker's colour set by hand: one of teal, violet, rose, gold, olive, steel, plum, moss, sand, coral, or #rrggbb; null gives back the colour from its title.",
+      "schema": {
+        "type": "string",
+        "pattern": "^(teal|violet|rose|gold|olive|steel|plum|moss|sand|coral|#[0-9a-fA-F]{6})$"
+      },
+      "writable": [
+        "user",
+        "workers"
+      ]
+    }
+  },
+  "folds": {
+    "card": {
+      "x": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from"
+        ],
+        "description": "Where the card's colour comes from: set by hand (by: who set it, user or a worker's session), the settings' colour for its title, or picked from its title's words.",
+        "properties": {
+          "from": {
+            "enum": [
+              "hand",
+              "setting",
+              "title"
+            ]
+          },
+          "by": {
+            "type": "string"
+          }
+        }
+      },
+      "adds": [
+        "hue"
+      ]
+    }
+  },
+  "commands": {
+    "set": {
+      "module": "colors.js",
+      "export": "set",
+      "on": [
+        "card"
+      ],
+      "words": {
+        "label": "Set colour",
+        "hint": "This worker's colour, by hand or from its title"
+      }
+    }
+  },
+  "guidance": {
+    "brief": "Colour any worker by callsign: `tower x colors facts/hue --session RIGEL-68 --value gold`.",
+    "full": "Each worker's colour comes from its title unless someone set one by hand. Set any worker's, your own or your crew's, by callsign: `tower x colors facts/hue --session RIGEL-68 --value gold` (one of teal, violet, rose, gold, olive, steel, plum, moss, sand, coral) or `--value '#ffd700'`; `--value null` gives back the colour from its title. The newest write wins, and it outlives a retitle."
+  }
+}

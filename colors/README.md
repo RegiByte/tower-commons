@@ -71,9 +71,9 @@ does what `{ "when": { "x.titles.title": { "equals": "PR lander" } }, "hue": "mo
 with no title whose opening line is `PR lander`. Write new colours as rules.
 
 A rule colours does not read (an unknown predicate, a hue that is none of the ten nor `#rrggbb`, a regular expression
-that doesn't parse, a `when` naming no path) is skipped, and the rest still apply. Each skipped rule is said as a
-quiet ask (it offers, never rings, since nothing waits on it), naming its place in the config and why: on the board for the system's settings, on the floor for a floor's own
-rules. A floor that sets `rules` replaces the system's list whole.
+that doesn't parse, a `when` naming no path) is skipped, and the rest still apply. Each skipped rule is said as a quiet
+ask (it offers, never rings, since nothing waits on it), naming its place in the config and why: on the board for the
+system's settings, on the floor for a floor's own rules. A floor that sets `rules` replaces the system's list whole.
 
 ## Checking it
 

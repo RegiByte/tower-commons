@@ -1,6 +1,6 @@
 {
   "id": "colors",
-  "version": "1.1",
+  "version": "1.2",
   "title": "Worker colours",
   "description": "A colour for each worker, from its title, rules on its card or set by hand: a square before its title, or a pastel wash over its card.",
   "requires": {

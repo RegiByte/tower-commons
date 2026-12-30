@@ -500,7 +500,7 @@
           },
           "pulls": {
             "type": "array",
-            "description": "The pull requests messages link that someone read within ten minutes, last read first: when, what was last seen of each and when, why its latest ask failed, and when it asks next (none once merged).",
+            "description": "The pull requests messages link that someone read within ten minutes, last read first: when, what was last seen of each and when, why its latest ask failed, and when it asks next: its branch's next ask when a branch on the board holds it, none once merged.",
             "items": {
               "type": "object",
               "required": [

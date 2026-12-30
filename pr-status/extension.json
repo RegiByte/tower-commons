@@ -1,10 +1,10 @@
 {
   "id": "pr-status",
-  "version": "1.2",
+  "version": "1.3",
   "title": "PR status",
-  "description": "A badge on a worker's card naming the pull request of its branch and where it stands: open, draft, merged or closed.",
+  "description": "A badge on a worker's card naming the pull request of its branch and where it stands: open, draft, merged or closed; and the same beside every pull request a message links.",
   "requires": {
-    "tower": "2.0"
+    "tower": "2.196"
   },
   "server": "server.ts",
   "spawn": { "launch": true },
@@ -36,7 +36,7 @@
   "streams": {
     "seen": {
       "scope": "system",
-      "description": "What GitHub said of a checkout's branch, appended only when it changed: its newest pull request, none, or why it couldn't be asked.",
+      "description": "What GitHub said of a checkout's branch, appended only when it changed: its newest pull request, none, or why it couldn't be asked; and of each pull request a message links that someone read.",
       "facts": {
         "p": {
           "description": "What GitHub said of the branch: its pull request, the newest GitHub lists by the branch's name that git takes for the branch's (its head a repo the checkout pushes to, and opened after the branch was made), or null for none.",
@@ -151,6 +151,86 @@
               }
             }
           }
+        },
+        "u": {
+          "description": "What GitHub said of a pull request a message links, asked by its url: appended when it changed, and each time a closed one is asked again, so its next ask is timed from it. Once one says merged, it is never asked again.",
+          "schema": {
+            "type": "object",
+            "required": [
+              "url",
+              "pr"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "The url it was asked by, `https://<host>/<owner>/<repo>/pull/<n>`, as a message wrote it."
+              },
+              "pr": {
+                "type": "object",
+                "required": [
+                  "number",
+                  "state",
+                  "draft",
+                  "url",
+                  "title",
+                  "review",
+                  "checks",
+                  "headOid",
+                  "createdAt"
+                ],
+                "properties": {
+                  "number": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "state": {
+                    "enum": [
+                      "OPEN",
+                      "MERGED",
+                      "CLOSED"
+                    ]
+                  },
+                  "draft": {
+                    "type": "boolean"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "review": {
+                    "enum": [
+                      "APPROVED",
+                      "CHANGES_REQUESTED",
+                      "REVIEW_REQUIRED",
+                      null
+                    ],
+                    "description": "Its review decision as GitHub names it; null when none is required."
+                  },
+                  "checks": {
+                    "enum": [
+                      "SUCCESS",
+                      "FAILURE",
+                      "ERROR",
+                      "PENDING",
+                      "EXPECTED",
+                      null
+                    ],
+                    "description": "The state of the checks on its newest commit as GitHub rolls them up; null with none."
+                  },
+                  "headOid": {
+                    "type": "string",
+                    "description": "Its head commit."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "description": "When it was opened, ISO 8601."
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -160,6 +240,16 @@
       "when": {
         "every": "30s"
       }
+    }
+  },
+  "subjects": {
+    "pr": {
+      "description": "A pull request a message links, `pr-status.pr:board/github.com/<owner>/<repo>/<n>`: named `<repo>#<n>` and badged with where it stands wherever the message is drawn.",
+      "in": "board",
+      "list": "prs",
+      "links": [
+        "https://github.com/:owner/:repo/pull/:n"
+      ]
     }
   },
   "folds": {
@@ -264,6 +354,32 @@
       "adds": [
         "badges"
       ]
+    },
+    "board": {
+      "x": {
+        "type": "object",
+        "required": [
+          "prs"
+        ],
+        "description": "Where its `pr` subjects sit, as the kind requires: empty, since a message's link to a pull request is named and badged by its view as the message is read.",
+        "properties": {
+          "prs": {
+            "type": "array",
+            "maxItems": 0,
+            "items": {
+              "type": "object",
+              "required": [
+                "key"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "verbs": {
@@ -315,7 +431,7 @@
     },
     "ask-now": {
       "scope": "system",
-      "description": "Ask GitHub about every worker's branch now, whatever their backoff says, after any round in flight.",
+      "description": "Ask GitHub about every worker's branch now, whatever their backoff says, and about every pull request a message links that someone read within ten minutes and isn't merged, after any round in flight.",
       "input": {
         "type": "object",
         "additionalProperties": false
@@ -329,6 +445,10 @@
           "asked": {
             "type": "integer",
             "description": "How many branches it asked about."
+          },
+          "pulls": {
+            "type": "integer",
+            "description": "How many pull requests messages link it asked about."
           }
         }
       },
@@ -341,7 +461,7 @@
   "reads": {
     "prs": {
       "scope": "system",
-      "description": "Every branch it has asked about, newest answer first: its pull request, none, or why GitHub couldn't be asked, and when it asks next.",
+      "description": "Every branch it has asked about, newest answer first: its pull request, none, or why GitHub couldn't be asked, and when it asks next; and each pull request a message links that someone read within ten minutes, last read first.",
       "reply": {
         "type": "object",
         "required": [
@@ -374,6 +494,35 @@
                 "dueAt": {
                   "type": "number",
                   "description": "When it asks about the branch next, epoch ms; absent until it has asked since it started."
+                }
+              }
+            }
+          },
+          "pulls": {
+            "type": "array",
+            "description": "The pull requests messages link that someone read within ten minutes, last read first: when, what was last seen of each and when, why its latest ask failed, and when it asks next (none once merged).",
+            "items": {
+              "type": "object",
+              "required": [
+                "url",
+                "readAt"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "readAt": {
+                  "type": "number"
+                },
+                "at": {
+                  "type": "number"
+                },
+                "pr": {},
+                "error": {
+                  "type": "string"
+                },
+                "dueAt": {
+                  "type": "number"
                 }
               }
             }

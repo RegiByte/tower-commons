@@ -17,8 +17,8 @@ offered through its `registries` extension.
   `renderers.page.theme: "harbor/harbor"`.
 - [`narrate`](narrate/): workers' short memos said aloud, and Listen on drafts, shown files and sections, in a voice
   a command you choose gives.
-- [`pr-status`](pr-status/): a badge on a worker's card naming its branch's pull request and where it stands, asked of
-  GitHub with `gh`.
+- [`pr-status`](pr-status/): a badge on a worker's card naming its branch's pull request and where it stands, and the
+  same beside every pull request a message links, asked of GitHub with `gh`.
 - [`roles`](roles/): a worker's role on each hire: its default model and effort, a prompt joining its system prompt,
   and whether it hires or is consulted.
 - [`tabline`](tabline/): a short line under a worker's card, written by the user or the worker itself.

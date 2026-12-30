@@ -31,9 +31,11 @@ checks say nothing.
 **Every pull request a message links**, on the tower page and on the phone, which host the same Messages view: a link
 written as the bare URL reads `widgets#412`, a link with words of its own keeps them, and after either comes a lamp
 and one word saying where it stands. The word is what needs a look first: `checks failing`, `checks running` or
-`changes requested`, else `open`, `draft`, `merged` or `closed`. Its tip has the number and title, where it stands with
-its review and checks, and the repo it opens in. Messages written before it was installed show it too: writers change
-nothing.
+`changes requested`, else `open`, `draft`, `merged` or `closed`. Its tip says where it stands beyond that word, an
+open one's state, review and checks, and whether GitHub can't be asked now; with nothing more to say, the link is its
+tip. Never the title: a message can link anyone's pull request, so its author's words would reach every worker that
+reads the message, and pr-status doesn't ask GitHub for it. A worker reading messages sees the same,
+`↳ pr: widgets#412 merged`. Messages written before it was installed show it too: writers change nothing.
 
 | Light | Dark |
 | --- | --- |
@@ -53,17 +55,17 @@ nothing to do for it. `tower m read` says where each pull request a message link
 words:
 
 ```
-m2 · at #releases · by HOLMES-42 · Dec 29, 09:45 PM (19s ago)
+m2 · at #releases · by HOLMES-42 · Dec 29, 10:25 PM (10s ago)
   Landed on main: https://github.com/acme/widgets/pull/412 (search keeps its filters across reloads).
-  ↳ pr: widgets#412 merged · #412 Search keeps its filters across reloads
-m4 · at #releases · by HOLMES-42 · Dec 29, 09:45 PM (16s ago)
+  ↳ pr: widgets#412 merged
+m4 · at #releases · by HOLMES-42 · Dec 29, 10:25 PM (9s ago)
   Ready for review: https://github.com/acme/widgets/pull/418, the export dialog remembers its last format.
-  ↳ pr: widgets#418 checks running · #418 The export dialog remembers its last format
-m6 · at #releases · by HOLMES-42 · Dec 29, 09:45 PM (13s ago)
+  ↳ pr: widgets#418 checks running · open
+m6 · at #releases · by HOLMES-42 · Dec 29, 10:25 PM (7s ago)
   Superseded: [the first attempt](https://github.com/acme/widgets/pull/405). The old route stays in https://github.com/acme/widgets/pull/409, and CSV export is https://github.com/acme/widgets/pull/421.
-  ↳ pr: widgets#405 closed · #405 Keep filters in the URL
-  ↳ pr: widgets#409 open · #409 Keep filters across reloads, old route kept
-  ↳ pr: widgets#421 checks failing · #421 Export to CSV
+  ↳ pr: widgets#405 closed
+  ↳ pr: widgets#409 open · checks passing
+  ↳ pr: widgets#421 checks failing · open
 ```
 
 `tower x pr-status prs` lists every branch it has asked about, with its pull request, none, or why GitHub couldn't be
@@ -166,7 +168,8 @@ as `pr-status.pr:board/github.com/<owner>/<repo>/<n>` (a trailing slash, query o
 the tower reads messages, it asks pr-status's view of those keys what to say of them: the view answers from the
 stream at once, never asking GitHub, and notes that someone read each just now. Its tick then asks about the ones read
 in the last ten minutes, in the same query as the branches, each an alias asking for the pull request by number: still
-one point of the rate limit per 20. With nothing read, nothing is asked.
+one point of the rate limit per 20. It asks for what a branch's is asked for but its title and head repo, so nothing
+the pull request's author wrote reaches the stream or a message's reader. With nothing read, nothing is asked.
 
 - A pull request not seen yet is asked at the next tick.
 - An open one is asked as a branch's is: every `every`, and every 30 seconds while its checks run.
@@ -178,7 +181,8 @@ one point of the rate limit per 20. With nothing read, nothing is asked.
   what was seen before it, its tip saying so.
 
 What GitHub said of one is appended to `seen` as a `u` fact, by the url it was asked by, when it changed and each time
-a closed one is asked again: what a branch's `p` fact said of its pull request counts too. Who read what, and when each
+a closed one is asked again: what a branch's `p` fact said of its pull request counts too, its title left out. A `u`
+fact from before 1.4 carries a title, which the stream's state drops as it reads it. Who read what, and when each
 is next due, is kept in memory: a restart asks nothing until someone reads, and answers every read from the stream.
 
 **More than one repo.** A worktree spans its floor's repos, so a worker working in one may have opened a pull request

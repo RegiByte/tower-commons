@@ -174,16 +174,16 @@ the pull request's author wrote reaches the stream or a message's reader. With n
 
 - A pull request not seen yet is asked at the next tick.
 - An open one is asked as a branch's is: every `every`, and every 30 seconds while its checks run.
-- A merged one is never asked again: what GitHub said is kept, and GitHub can't unmerge.
-- A closed one can be reopened, so it is asked again at most every 30 minutes while it is read, timed from its
-  latest fact, so a restart doesn't ask early.
+- A merged or closed one is never asked again: what GitHub said is kept. Messages name thousands of pull requests over
+  time, so a settled one costs nothing to keep. A closed one that is reopened shows as open once a worker on the board
+  works on its branch, which asks about it, or once `tower x pr-status ask-now` asks again.
 - One a branch on the board holds, as a worker's pull request, is that branch's to ask about.
 - One GitHub won't say (a repo gone, private or out of reach) waits 5, 15, then 30 minutes between asks, and keeps
   what was seen before it, its tip saying so.
 
-What GitHub said of one is appended to `seen` as a `u` fact, by the url it was asked by, when it changed and each time
-a closed one is asked again: what a branch's `p` fact said of its pull request counts too, its title left out. A `u`
-fact from before 1.4 carries a title, which the stream's state drops as it reads it. Who read what, and when each
+What GitHub said of one is appended to `seen` as a `u` fact, by the url it was asked by, when it changed: what a
+branch's `p` fact said of its pull request counts too, its title left out. A `u` fact from before 1.4 carries a title,
+which the stream's state drops as it reads it. Who read what, and when each
 is next due, is kept in memory: a restart asks nothing until someone reads, and answers every read from the stream.
 
 **More than one repo.** A worktree spans its floor's repos, so a worker working in one may have opened a pull request
@@ -195,8 +195,7 @@ worktree: with more than one, each badge names its repo (`api #12 open`), the wo
 
 In your copy, `TONE` in `server.ts` says how each state reads, in the tone nearest GitHub's color for it (`ready`, green, for open; `quiet` for a draft; `offered`, blue, for merged, GitHub's purple having no tone; `broken`, red, for closed), `CHECKS_BADGE` which checks get a badge, `BACKOFF` how
 long a branch with no open pull request waits, and `foldCard` writes the badges' words. `linkBadge` says what a
-message's link gets, `WANTED_MS` how long a pull request read stays asked about, and `CLOSED_MS` how often a closed one
-is asked again.
+message's link gets, and `WANTED_MS` how long a pull request read stays asked about.
 
 Its imports come from [the library](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#the-library) (`/lib/*.js`), so a copy loads at any path. To typecheck a copy, run [`tower types .`](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#types-outside-the-checkout)
 in it, write a `tsconfig.json` of `{ "extends": "./.tower/tsconfig.json" }`, and add `@types/node`.

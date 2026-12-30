@@ -19,11 +19,21 @@ type Floor = Board['floors'][number]
 
 const NAMES = Object.keys(HUES)
 
-/** A named hue from a title's words: lowercased and squeezed, so "PR lander" and "pr  lander" match. */
+/** Hues a title's words never land on: coral and rose sit near the red a card that needs you is drawn in. */
+const AVOIDED = new Set(['coral', 'rose'])
+
+/** What a title that would land on an avoided hue picks from instead. */
+const PICKABLE = NAMES.filter((name) => !AVOIDED.has(name))
+
+/**
+ * A named hue from a title's words: lowercased and squeezed, so "PR lander" and "pr  lander" match. A title that lands on
+ * coral or rose picks again among the others; those two stay for a colour set by hand, in settings or by a rule.
+ */
 const hueOfTitle = (title: string): string => {
   let hash = 2166136261
   for (const ch of title.toLowerCase().replace(/\s+/g, ' ').trim()) hash = Math.imul(hash ^ ch.codePointAt(0)!, 16777619)
-  return NAMES[(hash >>> 0) % NAMES.length]
+  const picked = NAMES[(hash >>> 0) % NAMES.length]
+  return AVOIDED.has(picked) ? PICKABLE[(hash >>> 0) % PICKABLE.length] : picked
 }
 
 const compiled = new WeakMap<readonly unknown[], ReturnType<typeof compileRules>>()

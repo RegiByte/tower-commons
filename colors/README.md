@@ -10,7 +10,8 @@ Each card's colour is, in order:
 1. the colour set by hand, the newest `colors.hue` fact over the worker's lineage, so it outlives a retitle and a resume;
 2. the colour `settings.hues` gives its exact title;
 3. the first of `settings.rules` that matches the card;
-4. a named hue picked from its title's words, so the same title is always the same colour.
+4. a named hue picked from its title's words, so the same title is always the same colour. Coral and rose are never
+   picked, since they sit near the red of a card that needs you; set them by hand, in `hues` or by a rule.
 
 The colour is worked out again each time the board is, and nothing is written: a retitle or a change of role moves it at
 once. The card's `x.colors.from` says which of these gave it (`hand`, `setting`, `rule`, `title`); a rule's

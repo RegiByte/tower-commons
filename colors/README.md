@@ -1,7 +1,9 @@
 # Worker colours
 
-A colour for each worker on its card: a small square before its title, or that square and a pastel wash over the card
-(`look`). It reads the title Titles publishes and the role Roles gives, so it wants `titles` 1.0 and `roles` 1.1: with
+A colour for each worker on its card: its title in the colour (its callsign when it has no title), or that and a pastel
+wash over the card (`look`; `swatch`, its old name, draws as `title`). The worker's header (the page's and the phone's,
+and its desk in Tower 3D) keeps the theme's colours unless `head` is on: the colour is for telling workers apart in a
+list. It reads the title Titles publishes and the role Roles gives, so it wants `titles` 1.0 and `roles` 1.1: with
 Titles off, a colour set by hand stays, and every other worker takes its colour from its first prompt's opening line, as
 it does when it has no title set.
 
@@ -18,7 +20,8 @@ once. The card's `x.colors.from` says which of these gave it (`hand`, `setting`,
 also says which, `x.colors.rule`, its place in the list counted from 0.
 
 A colour is one of the ten named hues (teal, violet, rose, gold, olive, steel, plum, moss, sand, coral) or any
-`#rrggbb`. Each renderer fits it to its theme: its hue kept, its lightness moved until it reaches 3:1 on the card.
+`#rrggbb`. Each renderer fits it to its theme: its hue kept, its lightness moved until the title reaches 4.5:1 on the
+card, the contrast text needs.
 
 Set one from a card's menu (Set colour…) or from a shell, any worker by its callsign:
 

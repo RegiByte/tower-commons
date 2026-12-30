@@ -13,7 +13,7 @@ import type { Ask, FoldCtx, Start } from '/lib/extension.js'
 import { HUES } from '/lib/design.js'
 import { compileRules, firstMatch, type Problem } from './rules.ts'
 
-type Settings = { look: 'swatch' | 'wash'; hues: Record<string, string>; rules: unknown[] }
+type Settings = { look: 'title' | 'wash' | 'swatch'; head: boolean; hues: Record<string, string>; rules: unknown[] }
 type TitlesPart = { title?: string } | undefined
 type Floor = Board['floors'][number]
 
@@ -46,15 +46,16 @@ const rulesOf = (rules: readonly unknown[]) => {
 }
 
 const foldCard = (card: Card & { x?: { titles?: TitlesPart } }, { settings, own }: FoldCtx) => {
-  const { look, hues, rules } = settings as Settings
+  const { look, head, hues, rules } = settings as Settings
+  const drawn = { look, ...(head && { head }) }
   const fact = own.facts?.findLast((f) => f.name === 'hue')
   const byHand = fact?.value as string | null | undefined
-  if (byHand) return { hue: { hue: byHand, look }, x: { from: 'hand', ...(fact!.by !== undefined && { by: fact!.by }) } }
+  if (byHand) return { hue: { hue: byHand, ...drawn }, x: { from: 'hand', ...(fact!.by !== undefined && { by: fact!.by }) } }
   const title = card.x?.titles?.title ?? card.opening
-  if (title && Object.hasOwn(hues, title)) return { hue: { hue: hues[title], look }, x: { from: 'setting' } }
+  if (title && Object.hasOwn(hues, title)) return { hue: { hue: hues[title], ...drawn }, x: { from: 'setting' } }
   const rule = firstMatch(rulesOf(rules).rules, card)
-  if (rule) return { hue: { hue: rule.hue, look }, x: { from: 'rule', rule: rule.index } }
-  return title ? { hue: { hue: hueOfTitle(title), look }, x: { from: 'title' } } : {}
+  if (rule) return { hue: { hue: rule.hue, ...drawn }, x: { from: 'rule', rule: rule.index } }
+  return title ? { hue: { hue: hueOfTitle(title), ...drawn }, x: { from: 'title' } } : {}
 }
 
 /** An ask per skipped rule, naming it by its path in the config. */

@@ -591,10 +591,20 @@ const start: Start = (ctx) => {
     for (const id of [...prErrors.keys()]) if (!wanted.has(id)) prErrors.delete(id)
   }
 
+  /** The pull requests the branches on the board hold, by `idOf` their url: when each branch is asked about next. */
+  const held = (): Map<string, number> => {
+    const byBranch = new Map<string, number>()
+    for (const [key, seen] of Object.entries(state().branches)) {
+      const next = due.get(key)
+      if (next && seen.pr) byBranch.set(idOf(seen.pr.url), next.at)
+    }
+    return byBranch
+  }
+
   /** The pull requests read lately that no branch on the board already asks about. */
   const unheld = (): Ref[] => {
-    const held = new Set(Object.entries(state().branches).flatMap(([key, seen]) => (due.has(key) && seen.pr ? [idOf(seen.pr.url)] : [])))
-    return [...wanted.values()].flatMap(({ ref }) => (held.has(ref.id) ? [] : [ref]))
+    const byBranch = held()
+    return [...wanted.values()].flatMap(({ ref }) => (byBranch.has(ref.id) ? [] : [ref]))
   }
 
   let ticking = false
@@ -662,22 +672,25 @@ const start: Start = (ctx) => {
           message: `${failing.length} of ${branches.length} branches can't be asked: ${errors.map((e) => `${firstLine(e)} (${fixOf(e)})`).join('; ')}`,
         }
       },
-      prs: () => ({
-        branches: Object.values(state().branches)
-          .sort((a, b) => b.at - a.at)
-          .map((seen) => {
-            const next = due.get(keyOf(seen.dir, seen.branch))
-            return { ...seen, ...(next && { dueAt: next.at }) }
-          }),
-        pulls: [...wanted.values()]
-          .sort((a, b) => b.at - a.at)
-          .map(({ ref, at }) => {
-            const known = state().prs[ref.id]
-            const error = prErrors.get(ref.id)
-            const next = prDueAt(ref.id)
-            return { url: ref.url, readAt: at, ...(known && { at: known.at, pr: known.pr }), ...(error && { error }), ...(Number.isFinite(next) && { dueAt: next }) }
-          }),
-      }),
+      prs: () => {
+        const byBranch = held()
+        return {
+          branches: Object.values(state().branches)
+            .sort((a, b) => b.at - a.at)
+            .map((seen) => {
+              const next = due.get(keyOf(seen.dir, seen.branch))
+              return { ...seen, ...(next && { dueAt: next.at }) }
+            }),
+          pulls: [...wanted.values()]
+            .sort((a, b) => b.at - a.at)
+            .map(({ ref, at }) => {
+              const known = state().prs[ref.id]
+              const error = prErrors.get(ref.id)
+              const next = byBranch.get(ref.id) ?? prDueAt(ref.id)
+              return { url: ref.url, readAt: at, ...(known && { at: known.at, pr: known.pr }), ...(error && { error }), ...(Number.isFinite(next) && { dueAt: next }) }
+            }),
+        }
+      },
     },
   }
 }

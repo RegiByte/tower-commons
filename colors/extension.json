@@ -1,8 +1,8 @@
 {
   "id": "colors",
-  "version": "1.2",
+  "version": "1.3",
   "title": "Worker colours",
-  "description": "A colour for each worker, from its title, rules on its card or set by hand: a square before its title, or a pastel wash over its card.",
+  "description": "A colour for each worker, from its title, rules on its card or set by hand: its title in the colour, or that and a pastel wash over its card.",
   "requires": {
     "tower": "2.193"
   },
@@ -18,13 +18,21 @@
     "properties": {
       "look": {
         "enum": [
-          "swatch",
-          "wash"
+          "title",
+          "wash",
+          "swatch"
         ],
-        "default": "swatch",
+        "default": "title",
         "x-settings": "extensions",
         "title": "How a colour shows",
-        "description": "swatch: a small square before the worker's title. wash: the square and a pastel wash over its card, never on a card that needs you, which is drawn louder while washes show."
+        "description": "title: the worker's title in its colour (its callsign when it has no title). wash: that and a pastel wash over its card, never on a card that needs you, which is drawn louder while washes show. swatch, the old name of title, draws as title."
+      },
+      "head": {
+        "type": "boolean",
+        "default": false,
+        "x-settings": "extensions",
+        "title": "Colour the worker's header",
+        "description": "Whether a worker's header (the page's and the phone's, and its desk in Tower 3D) takes its colour too. Off, the header keeps the theme's colours and only the worker's rows and cards are coloured."
       },
       "hues": {
         "type": "object",

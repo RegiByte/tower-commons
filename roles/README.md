@@ -12,8 +12,9 @@ gives. The role's model and effort for the worker's runtime fill in only where t
 still wins.
 
 **The role as a badge on the worker's card**, in its row in the sidebar and in its header. The `hireDefault` role's
-badge is marked usual, so Messages, which names many workers side by side, draws only the roles that differ beside
-their names; the card on hover still says every role. Tower 3D draws it on the
+badge is marked usual. The card fold opts into `card.author`, the place beside a worker's name where it wrote in
+Messages, which names many workers side by side and draws there only the badges that ask for it: the roles that differ
+show beside their names; the card on hover still says every role. Tower 3D draws it on the
 worker's desk.
 
 ### The CLI
@@ -120,7 +121,8 @@ resumed.
   carries no hirer, so it isn't weighed.
 - **The read** `advisor/<project>` lists the floor's on-duty workers whose role is `consultable`. No advisor's name goes
   in any system prompt, so replacing the advisor mid-day leaves nothing stale.
-- **The card fold** puts the role on the card as `x.roles.role` and a badge, marked `usual` for the `hireDefault` role.
+- **The card fold** puts the role on the card as `x.roles.role` and a badge, marked `usual` for the `hireDefault` role,
+  and opts into `card.author` (`optsInto`) so Messages draws it beside the worker's name.
 
 Two extensions both giving `defaults.model` refuse every launch, so don't run roles beside another extension that
 sets a default model.

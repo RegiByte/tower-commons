@@ -1,9 +1,9 @@
 {
   "id": "roles",
-  "version": "1.1",
+  "version": "1.2",
   "title": "Roles",
   "description": "A worker's role: a default model and effort on each runtime, a prompt joining its system prompt, and flags the tower reads (whether it hires, whether it is consulted). A hire naming no role can take a default one.",
-  "requires": { "tower": "2.0" },
+  "requires": { "tower": "2.204" },
   "server": "server.ts",
   "settings": {
     "type": "object",
@@ -124,7 +124,8 @@
         "required": ["role"],
         "properties": { "role": { "type": "string" } }
       },
-      "adds": ["badges"]
+      "adds": ["badges"],
+      "optsInto": ["card.author"]
     }
   },
   "guidance": {

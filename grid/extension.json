@@ -1,6 +1,6 @@
 {
   "id": "grid",
-  "version": "2.7",
+  "version": "2.8",
   "title": "Grid",
   "description": "Up to four workers side by side in the main pane, each one's worker view: its tabs, and its head when shown.",
   "requires": { "tower": "2.194" },
@@ -44,7 +44,7 @@
       "module": "grid.js",
       "export": "add",
       "on": ["card"],
-      "words": { "label": "Add to grid", "hint": "Put this worker in its floor's grid" }
+      "words": { "label": "Add to grid", "hint": "Put this worker in its floor's grid", "icon": "add.svg" }
     }
   }
 }

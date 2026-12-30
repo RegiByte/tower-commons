@@ -21,24 +21,28 @@ import type { FoldCtx, Start, StreamFact, TriggerCall } from '/lib/extension.js'
 type Settings = { every: string; gh: string[] }
 type Review = 'APPROVED' | 'CHANGES_REQUESTED' | 'REVIEW_REQUIRED'
 type Checks = 'SUCCESS' | 'FAILURE' | 'ERROR' | 'PENDING' | 'EXPECTED'
-/** A pull request as GitHub said it: `review` and `checks` as its GraphQL names them. */
-type Pr = {
+/**
+ * A pull request as GitHub said it, without its title: `review` and `checks` as its GraphQL names them. A message may
+ * link anyone's pull request, so what pr-status asks, keeps and says of one holds nothing its author wrote.
+ */
+type Pull = {
   number: number
   state: 'OPEN' | 'MERGED' | 'CLOSED'
   draft: boolean
   url: string
-  title: string
   review: Review | null
   checks: Checks | null
   headOid: string
   createdAt: string
 }
+/** A branch's own pull request, with its title: the branch's worker opened it. */
+type Pr = Pull & { title: string }
 /** What an ask found: the branch's pull request (the newest GitHub lists by its name that `mineOf` takes for its), or none, or why it couldn't be asked. */
 type Answer = { pr: Pr | null } | { error: string }
 /** What was last seen of a branch: its pull request as last asked, and `error` while its latest ask failed, which keeps the pull request seen before it. */
 type Seen = { dir: string; branch: string; at: number; pr?: Pr | null; error?: string }
 /** What was last seen of a pull request, and when that was said: by a `u` fact, or by a `p` fact as a branch's. */
-type Known = { at: number; pr: Pr }
+type Known = { at: number; pr: Pull }
 /** The stream's state: what was last seen of each checkout's branch, by `keyOf`, and of each pull request, by `idOf` its url. */
 type State = { branches: Record<string, Seen>; prs: Record<string, Known> }
 type Branch = { dir: string; branch: string }
@@ -47,14 +51,17 @@ const keyOf = (dir: string, branch: string) => `${dir}\0${branch}`
 /** A pull request's url as one id, whatever case a message wrote its owner and repo in: GitHub reads them either way. */
 const idOf = (url: string) => url.toLowerCase()
 
+/** A pull request without its title: a branch's, kept by its url, and a `u` fact from before 1.4, which carried it. */
+const pullOf = ({ title: _, ...pull }: Pull & { title?: string }): Pull => pull
+
 /**
  * The stream's fold: a `p` fact is what is seen of its branch now, and of its pull request; an `f` fact keeps the pull
  * request seen before it, so one failed ask hides no badge; a `u` fact is what is seen of a pull request a message links.
  */
 const step = (state: State, [at, code, fact]: StreamFact): State => {
   if (code === 'u') {
-    const { url, pr } = fact as { url: string; pr: Pr }
-    return { ...state, prs: { ...state.prs, [idOf(url)]: { at, pr } } }
+    const { url, pr } = fact as { url: string; pr: Pull & { title?: string } }
+    return { ...state, prs: { ...state.prs, [idOf(url)]: { at, pr: pullOf(pr) } } }
   }
   const { dir, branch } = fact as Branch
   const key = keyOf(dir, branch)
@@ -65,7 +72,7 @@ const step = (state: State, [at, code, fact]: StreamFact): State => {
   const { pr } = fact as { pr: Pr | null }
   return {
     branches: { ...state.branches, [key]: { dir, branch, at, pr } },
-    prs: pr ? { ...state.prs, [idOf(pr.url)]: { at, pr } } : state.prs,
+    prs: pr ? { ...state.prs, [idOf(pr.url)]: { at, pr: pullOf(pr) } } : state.prs,
   }
 }
 
@@ -102,7 +109,7 @@ const RUNNING_CHECKS_MS = 30_000
  * while it is open, else `BACKOFF` by its streak of answers unchanged. A failed ask goes by the pull request seen
  * before it, so a blip on an open one is asked again as soon as before.
  */
-const waitOf = (every: number, pr: Pr | null | undefined, unchanged: number): number =>
+const waitOf = (every: number, pr: Pull | null | undefined, unchanged: number): number =>
   pr?.state !== 'OPEN'
     ? Math.max(every, BACKOFF[Math.min(unchanged, BACKOFF.length - 1)])
     : pr.checks === 'PENDING' || pr.checks === 'EXPECTED'
@@ -173,8 +180,8 @@ type Repo = { host: string; owner: string; name: string; remotes: Map<string, st
 /** The `owner/name` a remote's url names, `git@github.com:o/r.git` or `https://github.com/o/r`, lowercased: as written, before `currentName`. */
 const remoteRepoOf = (url: string): string | undefined => /[:/]([^/:]+)\/([^/]+?)(?:\.git)?\/?$/.exec(url)?.slice(1, 3).join('/').toLowerCase()
 
-const PR_FIELDS =
-  'number state isDraft url title reviewDecision headRefOid createdAt headRepository { nameWithOwner } commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }'
+const PULL_FIELDS = 'number state isDraft url reviewDecision headRefOid createdAt commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }'
+const PR_FIELDS = `title headRepository { nameWithOwner } ${PULL_FIELDS}`
 
 /**
  * One query asking for the newest pull requests of each of `branches` branches, `b<i>` its alias, its repo and branch
@@ -190,39 +197,41 @@ const queryOf = (branches: number, prs: number): string => {
       { length: branches },
       (_, i) => `b${i}: repository(owner: $o${i}, name: $r${i}) { pullRequests(headRefName: $b${i}, first: ${CANDIDATES}, orderBy: { field: CREATED_AT, direction: DESC }) { nodes { ${PR_FIELDS} } } }`,
     ),
-    ...Array.from({ length: prs }, (_, j) => `p${j}: repository(owner: $po${j}, name: $pr${j}) { pullRequest(number: $pn${j}) { ${PR_FIELDS} } }`),
+    ...Array.from({ length: prs }, (_, j) => `p${j}: repository(owner: $po${j}, name: $pr${j}) { pullRequest(number: $pn${j}) { ${PULL_FIELDS} } }`),
   ]
   return `query(${vars}) {\n${aliases.join('\n')}\n}`
 }
 
-type Node = {
+/** A pull request a message links, as `PULL_FIELDS` asks for it. */
+type PullNode = {
   number: number
-  state: Pr['state']
+  state: Pull['state']
   isDraft: boolean
   url: string
-  title: string
   reviewDecision: Review | null
   headRefOid: string
   createdAt: string
-  headRepository: { nameWithOwner: string } | null
   commits: { nodes: { commit: { statusCheckRollup: { state: Checks } | null } }[] }
 }
+/** A branch's candidate pull request, as `PR_FIELDS` asks for it. */
+type Node = PullNode & { title: string; headRepository: { nameWithOwner: string } | null }
 
-const prOf = (node: Node): Pr => ({
+const pullOfNode = (node: PullNode): Pull => ({
   number: node.number,
   state: node.state,
   draft: node.isDraft,
   url: node.url,
-  title: node.title,
   review: node.reviewDecision,
   checks: node.commits.nodes[0]?.commit.statusCheckRollup?.state ?? null,
   headOid: node.headRefOid,
   createdAt: node.createdAt,
 })
 
-type Graphql = { data: Record<string, { pullRequests?: { nodes: Node[] }; pullRequest?: Node | null } | null>; errors?: { message: string; path?: string[] }[] }
+const prOf = (node: Node): Pr => ({ ...pullOfNode(node), title: node.title })
+
+type Graphql = { data: Record<string, { pullRequests?: { nodes: Node[] }; pullRequest?: PullNode | null } | null>; errors?: { message: string; path?: string[] }[] }
 /** What an ask about a pull request a message links found: it, or why it couldn't be asked. */
-type PrAnswer = { pr: Pr } | { error: string }
+type PrAnswer = { pr: Pull } | { error: string }
 
 /** A GraphQL answer `gh` printed, whatever its exit: undefined when stdout holds none (a failure before GitHub answered). */
 const graphqlOf = (stdout: string): Graphql | undefined => {
@@ -238,7 +247,7 @@ const sameAnswer = (seen: Seen | undefined, answer: Answer): boolean =>
   seen !== undefined && ('error' in answer ? seen.error === answer.error : seen.error === undefined && JSON.stringify(seen.pr) === JSON.stringify(answer.pr))
 
 /** A pull request's state in words: a draft is open, said as a draft. */
-const stateOf = (pr: Pr): 'open' | 'draft' | 'merged' | 'closed' => (pr.state === 'OPEN' ? (pr.draft ? 'draft' : 'open') : pr.state === 'MERGED' ? 'merged' : 'closed')
+const stateOf = (pr: Pull): 'open' | 'draft' | 'merged' | 'closed' => (pr.state === 'OPEN' ? (pr.draft ? 'draft' : 'open') : pr.state === 'MERGED' ? 'merged' : 'closed')
 /** Each state in the tone nearest GitHub's color for it: open green, draft grey, closed red; merged is purple there, and blue, the nearest tone, here. */
 const TONE = { open: 'ready', draft: 'quiet', merged: 'offered', closed: 'broken' } as const
 const REVIEW_WORDS: Record<Review, string> = { APPROVED: 'approved', CHANGES_REQUESTED: 'changes requested', REVIEW_REQUIRED: 'review required' }
@@ -272,29 +281,37 @@ const CHECKS_WORDS: Record<Checks, string> = { SUCCESS: 'checks passing', FAILUR
 /** Where a pull request lives, `owner/repo`, read from its url. */
 const repoOfUrl = (url: string): string => new URL(url).pathname.split('/').slice(1, 3).join('/')
 
-/**
- * The pull request badge's tooltip: what the card doesn't already say. Its number and title, where it stands with its
- * review and checks for an open one, and the repo it opens in: no branch, which the card's row shows above it.
- */
-const prHint = (pr: Pr): string => {
-  const stand = [stateOf(pr), ...(pr.state === 'OPEN' && pr.review ? [REVIEW_WORDS[pr.review]] : []), ...(pr.state === 'OPEN' && pr.checks ? [CHECKS_WORDS[pr.checks]] : [])]
-  return `#${pr.number} ${pr.title}\n${stand.join(' · ')}\nOpens on GitHub, ${repoOfUrl(pr.url)}`
-}
+/** Where a pull request stands, in words: its state, and an open one's review and checks. */
+const standOf = (pr: Pull): string[] => [
+  stateOf(pr),
+  ...(pr.state === 'OPEN' && pr.review ? [REVIEW_WORDS[pr.review]] : []),
+  ...(pr.state === 'OPEN' && pr.checks ? [CHECKS_WORDS[pr.checks]] : []),
+]
 
-/** A pull request's tooltip, saying it is as last seen while its latest ask failed. */
-const hintOf = (pr: Pr, error: string | undefined): string =>
-  error === undefined ? prHint(pr) : `${prHint(pr)}\nAs last seen: GitHub can't be asked now (${firstLine(error)})`
+/** The line a tooltip ends with while a pull request's latest ask failed. */
+const lastSeen = (error: string): string => `As last seen: GitHub can't be asked now (${firstLine(error)})`
+
+/**
+ * The card's pull request badge's tooltip: what the card doesn't already say. Its number and title, where it stands
+ * with its review and checks for an open one, and the repo it opens in: no branch, which the card's row shows above it.
+ */
+const prHint = (pr: Pr, error: string | undefined): string =>
+  [`#${pr.number} ${pr.title}`, standOf(pr).join(' · '), `Opens on GitHub, ${repoOfUrl(pr.url)}`, ...(error === undefined ? [] : [lastSeen(error)])].join('\n')
 
 /**
  * The one badge a message's link to a pull request gets: what needs a look first (its checks failing or running,
- * changes requested), else where it stands, in the order a card's badges say them.
+ * changes requested), else where it stands, in the order a card's badges say them. Its tooltip is where it stands
+ * beyond its label, and whether it is as last seen: none when that is nothing, its link then its tip, since the
+ * subject's name already says its repo and number. Never its title, which anyone who opened it wrote.
  */
-const linkBadge = (pr: Pr, error: string | undefined) => {
+const linkBadge = (pr: Pull, error: string | undefined) => {
   const state = stateOf(pr)
   const open = pr.state === 'OPEN'
   const checks = open && pr.checks ? CHECKS_BADGE[pr.checks] : undefined
   const { label, tone } = checks ?? { label: open && pr.review === 'CHANGES_REQUESTED' ? REVIEW_WORDS.CHANGES_REQUESTED : state, tone: TONE[state] }
-  return { label, tone, hint: hintOf(pr, error), href: pr.url }
+  const rest = standOf(pr).filter((words) => words !== label)
+  const hint = [...(rest.length ? [rest.join(' · ')] : []), ...(error === undefined ? [] : [lastSeen(error)])].join('\n')
+  return { label, tone, ...(hint && { hint }), href: pr.url }
 }
 
 type Found = { pr: Pr; seen: Seen }
@@ -316,7 +333,7 @@ const prBadges = ({ pr, seen }: Found, named: boolean) => {
     {
       label: `${name}#${pr.number} ${state}${review ? ` · ${review}` : ''}`,
       tone: TONE[state],
-      hint: hintOf(pr, seen.error),
+      hint: prHint(pr, seen.error),
       href: pr.url,
     },
     ...(checks ? [{ ...checks, hint: `The checks on #${pr.number}'s newest commit: ${pr.checks === 'FAILURE' || pr.checks === 'ERROR' ? 'at least one failed' : 'some still run'}\nOpens them on GitHub`, href: `${pr.url}/checks` }] : []),
@@ -491,7 +508,7 @@ const start: Start = (ctx) => {
       }
       const prs = refs.map((r, j): PrAnswer => {
         const node = answered.data[`p${j}`]?.pullRequest
-        return node ? { pr: prOf(node) } : { error: (said(`p${j}`) ?? error ?? `GitHub on ${host} answered nothing for ${r.owner}/${r.repo}#${r.number}`).slice(0, 500) }
+        return node ? { pr: pullOfNode(node) } : { error: (said(`p${j}`) ?? error ?? `GitHub on ${host} answered nothing for ${r.owner}/${r.repo}#${r.number}`).slice(0, 500) }
       })
       return { branches, prs }
     } catch (err) {

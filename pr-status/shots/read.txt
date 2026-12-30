@@ -1,11 +1,11 @@
-m2 · at #releases · by HOLMES-42 · Dec 29, 09:45 PM (19s ago)
+m2 · at #releases · by HOLMES-42 · Dec 29, 10:25 PM (10s ago)
   Landed on main: https://github.com/acme/widgets/pull/412 (search keeps its filters across reloads).
-  ↳ pr: widgets#412 merged · #412 Search keeps its filters across reloads
-m4 · at #releases · by HOLMES-42 · Dec 29, 09:45 PM (16s ago)
+  ↳ pr: widgets#412 merged
+m4 · at #releases · by HOLMES-42 · Dec 29, 10:25 PM (9s ago)
   Ready for review: https://github.com/acme/widgets/pull/418, the export dialog remembers its last format.
-  ↳ pr: widgets#418 checks running · #418 The export dialog remembers its last format
-m6 · at #releases · by HOLMES-42 · Dec 29, 09:45 PM (13s ago)
+  ↳ pr: widgets#418 checks running · open
+m6 · at #releases · by HOLMES-42 · Dec 29, 10:25 PM (7s ago)
   Superseded: [the first attempt](https://github.com/acme/widgets/pull/405). The old route stays in https://github.com/acme/widgets/pull/409, and CSV export is https://github.com/acme/widgets/pull/421.
-  ↳ pr: widgets#405 closed · #405 Keep filters in the URL
-  ↳ pr: widgets#409 open · #409 Keep filters across reloads, old route kept
-  ↳ pr: widgets#421 checks failing · #421 Export to CSV
+  ↳ pr: widgets#405 closed
+  ↳ pr: widgets#409 open · checks passing
+  ↳ pr: widgets#421 checks failing · open

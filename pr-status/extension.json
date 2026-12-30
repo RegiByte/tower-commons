@@ -1,6 +1,6 @@
 {
   "id": "pr-status",
-  "version": "1.3",
+  "version": "1.4",
   "title": "PR status",
   "description": "A badge on a worker's card naming the pull request of its branch and where it stands: open, draft, merged or closed; and the same beside every pull request a message links.",
   "requires": {
@@ -153,7 +153,7 @@
           }
         },
         "u": {
-          "description": "What GitHub said of a pull request a message links, asked by its url: appended when it changed, and each time a closed one is asked again, so its next ask is timed from it. Once one says merged, it is never asked again.",
+          "description": "What GitHub said of a pull request a message links, asked by its url, without its title, which anyone who opened it wrote: appended when it changed, and each time a closed one is asked again, so its next ask is timed from it. Once one says merged, it is never asked again.",
           "schema": {
             "type": "object",
             "required": [
@@ -172,7 +172,6 @@
                   "state",
                   "draft",
                   "url",
-                  "title",
                   "review",
                   "checks",
                   "headOid",
@@ -194,9 +193,6 @@
                     "type": "boolean"
                   },
                   "url": {
-                    "type": "string"
-                  },
-                  "title": {
                     "type": "string"
                   },
                   "review": {

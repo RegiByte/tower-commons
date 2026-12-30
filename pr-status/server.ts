@@ -658,7 +658,7 @@ const start: Start = (ctx) => {
             if (!ref) return []
             wanted.set(ref.id, { ref, at: now })
             const known = prs[ref.id]
-            return [[key, { name: `${ref.repo}#${ref.number}`, ...(known && { badges: [linkBadge(known.pr, prErrors.get(ref.id))] }) }]]
+            return [[key, { name: `${ref.owner}/${ref.repo}#${ref.number}`, ...(known && { badges: [linkBadge(known.pr, prErrors.get(ref.id))] }) }]]
           }),
         )
       },

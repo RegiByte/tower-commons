@@ -29,13 +29,13 @@ checks say nothing.
 ### Messages
 
 **Every pull request a message links**, on the tower page and on the phone, which host the same Messages view: a link
-written as the bare URL reads `widgets#412`, a link with words of its own keeps them, and after either comes a lamp
+written as the bare URL reads `acme/widgets#412`, its owner named since two owners can each have a `widgets`, a link with words of its own keeps them, and after either comes a lamp
 and one word saying where it stands. The word is what needs a look first: `checks failing`, `checks running` or
 `changes requested`, else `open`, `draft`, `merged` or `closed`. Its tip says where it stands beyond that word, an
 open one's state, review and checks, and whether GitHub can't be asked now; with nothing more to say, the link is its
 tip. Never the title: a message can link anyone's pull request, so its author's words would reach every worker that
 reads the message, and pr-status doesn't ask GitHub for it. A worker reading messages sees the same,
-`↳ pr: widgets#412 merged`. Messages written before it was installed show it too: writers change nothing.
+`↳ pr: acme/widgets#412 merged`. Messages written before it was installed show it too: writers change nothing.
 
 | Light | Dark |
 | --- | --- |
@@ -55,17 +55,17 @@ nothing to do for it. `tower m read` says where each pull request a message link
 words:
 
 ```
-m2 · at #releases · by HOLMES-42 · Dec 29, 10:25 PM (10s ago)
+m2 · at #releases · by HOLMES-42 · Dec 29, 10:27 PM (10s ago)
   Landed on main: https://github.com/acme/widgets/pull/412 (search keeps its filters across reloads).
-  ↳ pr: widgets#412 merged
-m4 · at #releases · by HOLMES-42 · Dec 29, 10:25 PM (9s ago)
+  ↳ pr: acme/widgets#412 merged
+m4 · at #releases · by HOLMES-42 · Dec 29, 10:27 PM (9s ago)
   Ready for review: https://github.com/acme/widgets/pull/418, the export dialog remembers its last format.
-  ↳ pr: widgets#418 checks running · open
-m6 · at #releases · by HOLMES-42 · Dec 29, 10:25 PM (7s ago)
+  ↳ pr: acme/widgets#418 checks running · open
+m6 · at #releases · by HOLMES-42 · Dec 29, 10:28 PM (7s ago)
   Superseded: [the first attempt](https://github.com/acme/widgets/pull/405). The old route stays in https://github.com/acme/widgets/pull/409, and CSV export is https://github.com/acme/widgets/pull/421.
-  ↳ pr: widgets#405 closed
-  ↳ pr: widgets#409 open · checks passing
-  ↳ pr: widgets#421 checks failing · open
+  ↳ pr: acme/widgets#405 closed
+  ↳ pr: acme/widgets#409 open · checks passing
+  ↳ pr: acme/widgets#421 checks failing · open
 ```
 
 `tower x pr-status prs` lists every branch it has asked about, with its pull request, none, or why GitHub couldn't be

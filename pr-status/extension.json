@@ -240,7 +240,7 @@
   },
   "subjects": {
     "pr": {
-      "description": "A pull request a message links, `pr-status.pr:board/github.com/<owner>/<repo>/<n>`: named `<repo>#<n>` and badged with where it stands wherever the message is drawn.",
+      "description": "A pull request a message links, `pr-status.pr:board/github.com/<owner>/<repo>/<n>`: named `<owner>/<repo>#<n>`, never ambiguous between owners, and badged with where it stands wherever the message is drawn.",
       "in": "board",
       "list": "prs",
       "links": [

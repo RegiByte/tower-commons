@@ -29,13 +29,14 @@ checks say nothing.
 ### Messages
 
 **Every pull request a message links**, on the tower page and on the phone, which host the same Messages view: a link
-written as the bare URL reads `acme/widgets#412`, its owner named since two owners can each have a `widgets`, a link with words of its own keeps them, and after either comes a lamp
-and one word saying where it stands. The word is what needs a look first: `checks failing`, `checks running` or
-`changes requested`, else `open`, `draft`, `merged` or `closed`. Its tip says where it stands beyond that word, an
-open one's state, review and checks, and whether GitHub can't be asked now; with nothing more to say, the link is its
-tip. Never the title: a message can link anyone's pull request, so its author's words would reach every worker that
-reads the message, and pr-status doesn't ask GitHub for it. A worker reading messages sees the same,
-`↳ pr: acme/widgets#412 merged`. Messages written before it was installed show it too: writers change nothing.
+written as the bare URL reads `acme/widgets#412`, its owner named since two owners can each have a `widgets`, a link
+with words of its own keeps them, and after either comes a lamp and one word saying where it stands. The word is what
+needs a look first: `checks failing`, `checks running` or `changes requested`, else `open`, `draft`, `merged` or
+`closed`. Its tip says where it stands beyond that word, an open one's state, review and checks, and whether GitHub
+can't be asked now; with nothing more to say, the link is its tip. Never the title: a message can link anyone's pull
+request, so its author's words would reach every worker that reads the message, and pr-status doesn't ask GitHub for
+it. A worker reading messages sees the same, `↳ pr: acme/widgets#412 merged`. Messages written before it was installed
+show it too: writers change nothing.
 
 | Light | Dark |
 | --- | --- |

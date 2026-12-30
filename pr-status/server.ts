@@ -12,8 +12,8 @@
  * A pull request a message links is a subject of its kind `pr`, which its manifest claims GitHub's pull request URLs
  * for. Its view answers a read of messages from the stream at once, and notes each one read. A round asks about those
  * read within `WANTED_MS` in the same queries, an alias each, and appends what GitHub said as a `u` fact when it
- * changed: an open one is asked as a branch's is, a merged one never again, a closed one at most every `CLOSED_MS`,
- * timed from its latest fact. A pull request a branch on the board holds is the branch's to ask about.
+ * changed: an open one is asked as a branch's is, a merged or closed one never again. A pull request a branch on the
+ * board holds is the branch's to ask about.
  */
 import type { Board, Card, Floor } from '/lib/board.js'
 import type { FoldCtx, Start, StreamFact, TriggerCall } from '/lib/extension.js'
@@ -89,8 +89,6 @@ const refOf = (key: string): Ref | undefined => {
 
 /** How long a pull request a message links stays asked about after someone last read it: a read of messages is how pr-status learns someone looks. */
 const WANTED_MS = 10 * 60_000
-/** How long a closed pull request a message links waits between asks while it is read, since one can be reopened. A merged one is never asked again. */
-const CLOSED_MS = 30 * 60_000
 
 const UNIT_MS: Record<string, number> = { s: 1000, m: 60_000, h: 3_600_000 }
 const periodMs = (every: string): number => {
@@ -375,7 +373,7 @@ const start: Start = (ctx) => {
   /**
    * The pull requests messages link, by `idOf` their url: when someone last read each, when each is due next with how
    * many failed asks in a row, and why its latest ask failed. Kept in memory: no one reads after a restart until someone
-   * does, and a closed one is timed from its latest fact.
+   * does.
    */
   const wanted = new Map<string, { ref: Ref; at: number }>()
   const prDue = new Map<string, { at: number; failed: number }>()
@@ -531,8 +529,8 @@ const start: Start = (ctx) => {
   }
 
   /**
-   * Records what GitHub said of a pull request a message links when it changed, and each time of a closed one, whose
-   * next ask is timed from its latest fact; and when it is due next: whether it changed. A failed ask backs off by
+   * Records what GitHub said of a pull request a message links when it changed, and when it is due next: whether it
+   * changed. A failed ask backs off by
    * `BACKOFF`, and keeps what was seen before it.
    */
   const recordPr = async (ref: Ref, answer: PrAnswer): Promise<boolean> => {
@@ -544,7 +542,7 @@ const start: Start = (ctx) => {
     }
     prErrors.delete(ref.id)
     const changed = JSON.stringify(state().prs[ref.id]?.pr) !== JSON.stringify(answer.pr)
-    if (changed || answer.pr.state === 'CLOSED') await ctx.streams.append('seen', {}, 'u', { url: ref.url, pr: answer.pr })
+    if (changed) await ctx.streams.append('seen', {}, 'u', { url: ref.url, pr: answer.pr })
     prDue.set(ref.id, { at: Date.now() + waitOf(periodMs(settings().every), answer.pr, 0), failed: 0 })
     return changed
   }
@@ -593,12 +591,13 @@ const start: Start = (ctx) => {
 
   const onBoard = () => branchesOf(placedOn(ctx.board()))
 
-  /** When a pull request a message links is due: never once merged; a closed one `CLOSED_MS` after its latest fact at the soonest; else as its last ask set. */
+  /**
+   * When a pull request a message links is due: never once merged or closed, since a message names thousands over time
+   * and a settled one must cost nothing to keep; else as its last ask set.
+   */
   const prDueAt = (id: string): number => {
-    const known = state().prs[id]
-    if (known?.pr.state === 'MERGED') return Infinity
-    const next = prDue.get(id)?.at ?? 0
-    return known?.pr.state === 'CLOSED' ? Math.max(known.at + CLOSED_MS, next) : next
+    const said = state().prs[id]?.pr.state
+    return said === 'MERGED' || said === 'CLOSED' ? Infinity : (prDue.get(id)?.at ?? 0)
   }
 
   /** Forgets the pull requests no one read within `WANTED_MS`. */

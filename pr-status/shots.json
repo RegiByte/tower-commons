@@ -6,6 +6,11 @@
   },
   "seed": [
     "for name in search-draft fix-merged tidy-up old-closed ci-failing; do curl -s -XPOST $TOWER_URL/spawn -H \"origin: $TOWER_URL\" -H 'content-type: application/json' -d '{\"project\":\"lab\",\"cut\":{\"name\":\"'$name'\"}}' >/dev/null; done",
+    "tower m new-channel releases --about 'What landed on main' >/dev/null",
+    "tower m send '#releases' 'Landed on main: https://github.com/acme/widgets/pull/412 (search keeps its filters across reloads).' >/dev/null",
+    "tower m send '#releases' 'Ready for review: https://github.com/acme/widgets/pull/418, the export dialog remembers its last format.' >/dev/null",
+    "tower m send '#releases' 'Superseded: [the first attempt](https://github.com/acme/widgets/pull/405). The old route stays in https://github.com/acme/widgets/pull/409, and CSV export is https://github.com/acme/widgets/pull/421.' >/dev/null",
+    "tower m read '#releases' >/dev/null",
     "sleep 3 && tower x pr-status ask-now >/dev/null"
   ],
   "scenes": [
@@ -54,6 +59,25 @@
         }
       ],
       "crop": ".bar-top"
+    },
+    {
+      "name": "messages",
+      "of": "subjects.pr",
+      "open": "#v/comms/home/board/channel%3A1",
+      "size": "1180x700",
+      "steps": [
+        {
+          "until": ".sbadge",
+          "text": "checks failing"
+        }
+      ],
+      "crop": ".day-group"
+    }
+  ],
+  "text": [
+    {
+      "name": "read",
+      "run": "tower m read '#releases' | tail -n +2"
     }
   ]
 }

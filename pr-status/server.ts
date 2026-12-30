@@ -8,6 +8,12 @@
  * branch that is due. An open pull request is due every `every`; a branch with none, or with one merged or closed,
  * backs off while GitHub keeps saying the same (`BACKOFF`), since a new one most often shows at a turn's end. Each
  * round is one GraphQL query per GitHub host and `CHUNK` branches, every branch an alias in it.
+ *
+ * A pull request a message links is a subject of its kind `pr`, which its manifest claims GitHub's pull request URLs
+ * for. Its view answers a read of messages from the stream at once, and notes each one read. A round asks about those
+ * read within `WANTED_MS` in the same queries, an alias each, and appends what GitHub said as a `u` fact when it
+ * changed: an open one is asked as a branch's is, a merged one never again, a closed one at most every `CLOSED_MS`,
+ * timed from its latest fact. A pull request a branch on the board holds is the branch's to ask about.
  */
 import type { Board, Card, Floor } from '/lib/board.js'
 import type { FoldCtx, Start, StreamFact, TriggerCall } from '/lib/extension.js'
@@ -31,22 +37,53 @@ type Pr = {
 type Answer = { pr: Pr | null } | { error: string }
 /** What was last seen of a branch: its pull request as last asked, and `error` while its latest ask failed, which keeps the pull request seen before it. */
 type Seen = { dir: string; branch: string; at: number; pr?: Pr | null; error?: string }
-/** The stream's state: what was last seen of each checkout's branch, by `keyOf`. */
-type State = Record<string, Seen>
+/** What was last seen of a pull request, and when that was said: by a `u` fact, or by a `p` fact as a branch's. */
+type Known = { at: number; pr: Pr }
+/** The stream's state: what was last seen of each checkout's branch, by `keyOf`, and of each pull request, by `idOf` its url. */
+type State = { branches: Record<string, Seen>; prs: Record<string, Known> }
 type Branch = { dir: string; branch: string }
 
 const keyOf = (dir: string, branch: string) => `${dir}\0${branch}`
+/** A pull request's url as one id, whatever case a message wrote its owner and repo in: GitHub reads them either way. */
+const idOf = (url: string) => url.toLowerCase()
 
-/** The stream's fold: a `p` fact is what is seen of its branch now; an `f` fact keeps the pull request seen before it, so one failed ask hides no badge. */
+/**
+ * The stream's fold: a `p` fact is what is seen of its branch now, and of its pull request; an `f` fact keeps the pull
+ * request seen before it, so one failed ask hides no badge; a `u` fact is what is seen of a pull request a message links.
+ */
 const step = (state: State, [at, code, fact]: StreamFact): State => {
+  if (code === 'u') {
+    const { url, pr } = fact as { url: string; pr: Pr }
+    return { ...state, prs: { ...state.prs, [idOf(url)]: { at, pr } } }
+  }
   const { dir, branch } = fact as Branch
   const key = keyOf(dir, branch)
   if (code === 'f') {
-    const { pr } = state[key] ?? {}
-    return { ...state, [key]: { dir, branch, at, ...(pr !== undefined && { pr }), error: (fact as { error: string }).error } }
+    const { pr } = state.branches[key] ?? {}
+    return { ...state, branches: { ...state.branches, [key]: { dir, branch, at, ...(pr !== undefined && { pr }), error: (fact as { error: string }).error } } }
   }
-  return { ...state, [key]: { dir, branch, at, pr: (fact as { pr: Pr | null }).pr } }
+  const { pr } = fact as { pr: Pr | null }
+  return {
+    branches: { ...state.branches, [key]: { dir, branch, at, pr } },
+    prs: pr ? { ...state.prs, [idOf(pr.url)]: { at, pr } } : state.prs,
+  }
 }
+
+/** A pull request a message links, read from its subject key, `pr-status.pr:board/<host>/<owner>/<repo>/<n>`. */
+type Ref = { id: string; url: string; host: string; owner: string; repo: string; number: number }
+
+/** The pull request a subject key names; none for a key no claim of a pull request's URL makes, such as `/pull/new`. */
+const refOf = (key: string): Ref | undefined => {
+  const [at, host, owner, repo, n, ...rest] = key.slice(key.indexOf(':') + 1).split('/')
+  if (at !== 'board' || rest.length || !host || !owner || !repo || !/^[1-9]\d*$/.test(n ?? '')) return undefined
+  const url = `https://${host}/${owner}/${repo}/pull/${n}`
+  return { id: idOf(url), url, host, owner, repo, number: Number(n) }
+}
+
+/** How long a pull request a message links stays asked about after someone last read it: a read of messages is how pr-status learns someone looks. */
+const WANTED_MS = 10 * 60_000
+/** How long a closed pull request a message links waits between asks while it is read, since one can be reopened. A merged one is never asked again. */
+const CLOSED_MS = 30 * 60_000
 
 const UNIT_MS: Record<string, number> = { s: 1000, m: 60_000, h: 3_600_000 }
 const periodMs = (every: string): number => {
@@ -139,13 +176,22 @@ const remoteRepoOf = (url: string): string | undefined => /[:/]([^/:]+)\/([^/]+?
 const PR_FIELDS =
   'number state isDraft url title reviewDecision headRefOid createdAt headRepository { nameWithOwner } commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }'
 
-/** One query asking for the newest pull requests of each of `n` branches, `b<i>` its alias, its repo and branch passed as variables. */
-const queryOf = (n: number): string => {
-  const vars = Array.from({ length: n }, (_, i) => `$o${i}: String!, $r${i}: String!, $b${i}: String!`).join(', ')
-  const aliases = Array.from(
-    { length: n },
-    (_, i) => `b${i}: repository(owner: $o${i}, name: $r${i}) { pullRequests(headRefName: $b${i}, first: ${CANDIDATES}, orderBy: { field: CREATED_AT, direction: DESC }) { nodes { ${PR_FIELDS} } } }`,
-  )
+/**
+ * One query asking for the newest pull requests of each of `branches` branches, `b<i>` its alias, its repo and branch
+ * passed as variables, and for each of `prs` pull requests by number, `p<j>` its alias.
+ */
+const queryOf = (branches: number, prs: number): string => {
+  const vars = [
+    ...Array.from({ length: branches }, (_, i) => `$o${i}: String!, $r${i}: String!, $b${i}: String!`),
+    ...Array.from({ length: prs }, (_, j) => `$po${j}: String!, $pr${j}: String!, $pn${j}: Int!`),
+  ].join(', ')
+  const aliases = [
+    ...Array.from(
+      { length: branches },
+      (_, i) => `b${i}: repository(owner: $o${i}, name: $r${i}) { pullRequests(headRefName: $b${i}, first: ${CANDIDATES}, orderBy: { field: CREATED_AT, direction: DESC }) { nodes { ${PR_FIELDS} } } }`,
+    ),
+    ...Array.from({ length: prs }, (_, j) => `p${j}: repository(owner: $po${j}, name: $pr${j}) { pullRequest(number: $pn${j}) { ${PR_FIELDS} } }`),
+  ]
   return `query(${vars}) {\n${aliases.join('\n')}\n}`
 }
 
@@ -174,7 +220,9 @@ const prOf = (node: Node): Pr => ({
   createdAt: node.createdAt,
 })
 
-type Graphql = { data: Record<string, { pullRequests: { nodes: Node[] } } | null>; errors?: { message: string; path?: string[] }[] }
+type Graphql = { data: Record<string, { pullRequests?: { nodes: Node[] }; pullRequest?: Node | null } | null>; errors?: { message: string; path?: string[] }[] }
+/** What an ask about a pull request a message links found: it, or why it couldn't be asked. */
+type PrAnswer = { pr: Pr } | { error: string }
 
 /** A GraphQL answer `gh` printed, whatever its exit: undefined when stdout holds none (a failure before GitHub answered). */
 const graphqlOf = (stdout: string): Graphql | undefined => {
@@ -233,6 +281,22 @@ const prHint = (pr: Pr): string => {
   return `#${pr.number} ${pr.title}\n${stand.join(' · ')}\nOpens on GitHub, ${repoOfUrl(pr.url)}`
 }
 
+/** A pull request's tooltip, saying it is as last seen while its latest ask failed. */
+const hintOf = (pr: Pr, error: string | undefined): string =>
+  error === undefined ? prHint(pr) : `${prHint(pr)}\nAs last seen: GitHub can't be asked now (${firstLine(error)})`
+
+/**
+ * The one badge a message's link to a pull request gets: what needs a look first (its checks failing or running,
+ * changes requested), else where it stands, in the order a card's badges say them.
+ */
+const linkBadge = (pr: Pr, error: string | undefined) => {
+  const state = stateOf(pr)
+  const open = pr.state === 'OPEN'
+  const checks = open && pr.checks ? CHECKS_BADGE[pr.checks] : undefined
+  const { label, tone } = checks ?? { label: open && pr.review === 'CHANGES_REQUESTED' ? REVIEW_WORDS.CHANGES_REQUESTED : state, tone: TONE[state] }
+  return { label, tone, hint: hintOf(pr, error), href: pr.url }
+}
+
 type Found = { pr: Pr; seen: Seen }
 
 /** What `x` says of a pull request. */
@@ -252,7 +316,7 @@ const prBadges = ({ pr, seen }: Found, named: boolean) => {
     {
       label: `${name}#${pr.number} ${state}${review ? ` · ${review}` : ''}`,
       tone: TONE[state],
-      hint: seen.error === undefined ? prHint(pr) : `${prHint(pr)}\nAs last seen: GitHub can't be asked now (${firstLine(seen.error)})`,
+      hint: hintOf(pr, seen.error),
       href: pr.url,
     },
     ...(checks ? [{ ...checks, hint: `The checks on #${pr.number}'s newest commit: ${pr.checks === 'FAILURE' || pr.checks === 'ERROR' ? 'at least one failed' : 'some still run'}\nOpens them on GitHub`, href: `${pr.url}/checks` }] : []),
@@ -261,7 +325,7 @@ const prBadges = ({ pr, seen }: Found, named: boolean) => {
 
 const foldCard = (card: Card, { own, board }: FoldCtx) => {
   const floor = board.floors.find((f) => f.id === card.project)
-  const state = own.streams.seen as State
+  const state = (own.streams.seen as State).branches
   const found = (floor ? treeBranches(floor, card) : []).flatMap(({ dir, branch }): Found[] => {
     const seen = state[keyOf(dir, branch)]
     return seen?.pr ? [{ pr: seen.pr, seen }] : []
@@ -291,6 +355,14 @@ const start: Start = (ctx) => {
   const repos = new Map<string, Repo>()
   const due = new Map<string, { at: number; unchanged: number }>()
   const made = new Map<string, number | undefined>()
+  /**
+   * The pull requests messages link, by `idOf` their url: when someone last read each, when each is due next with how
+   * many failed asks in a row, and why its latest ask failed. Kept in memory: no one reads after a restart until someone
+   * does, and a closed one is timed from its latest fact.
+   */
+  const wanted = new Map<string, { ref: Ref; at: number }>()
+  const prDue = new Map<string, { at: number; failed: number }>()
+  const prErrors = new Map<string, string>()
   /** At halt `ctx.run` kills what it runs: what a killed `gh` or `git` said is no answer, so a round stops recording at once. */
   const halted = () => ctx.signal.aborted
 
@@ -378,25 +450,30 @@ const start: Start = (ctx) => {
   }
 
   /**
-   * One query for up to `CHUNK` branches on one host: each its answer. GitHub answers what it can and lists an error
-   * per alias it couldn't (a repo gone or out of reach), and `gh` then exits 1 with that answer on stdout: each alias
-   * takes its own data or its own error, so one repo out of reach fails only its branches. With no answer at all, every
-   * branch takes `gh`'s error. Each branch's answer is the newest of its candidates that `mineOf` takes for its; undefined once halted.
+   * One query for up to `CHUNK` branches and pull requests on one host: each its answer. GitHub answers what it can and
+   * lists an error per alias it couldn't (a repo gone or out of reach), and `gh` then exits 1 with that answer on stdout:
+   * each alias takes its own data or its own error, so one repo out of reach fails only its own. With no answer at all,
+   * each takes `gh`'s error. Each branch's answer is the newest of its candidates that `mineOf` takes for its; undefined
+   * once halted.
    */
-  const askHost = async (host: string, asks: (Branch & Repo)[]): Promise<Answer[] | undefined> => {
-    const vars = asks.flatMap((a, i) => ['-f', `o${i}=${a.owner}`, '-f', `r${i}=${a.name}`, '-f', `b${i}=${a.branch}`])
+  const askHost = async (host: string, asks: (Branch & Repo)[], refs: Ref[]): Promise<{ branches: Answer[]; prs: PrAnswer[] } | undefined> => {
+    const vars = [
+      ...asks.flatMap((a, i) => ['-f', `o${i}=${a.owner}`, '-f', `r${i}=${a.name}`, '-f', `b${i}=${a.branch}`]),
+      ...refs.flatMap((r, j) => ['-f', `po${j}=${r.owner}`, '-f', `pr${j}=${r.repo}`, '-F', `pn${j}=${r.number}`]),
+    ]
+    const all = (error: string) => ({ branches: asks.map(() => ({ error })), prs: refs.map(() => ({ error })) })
     try {
-      const ran = await gh(['api', 'graphql', '--hostname', host, '-f', `query=${queryOf(asks.length)}`, ...vars], asks[0].dir)
+      const ran = await gh(['api', 'graphql', '--hostname', host, '-f', `query=${queryOf(asks.length, refs.length)}`, ...vars], asks[0]?.dir ?? ctx.dir)
       if (halted()) return undefined
       const answered = graphqlOf(ran.stdout)
       const error = failed(ran)
-      if (!answered) return asks.map(() => ({ error: error ?? `gh answered no GraphQL data: ${ran.stdout.slice(0, 200)}` }))
-      const answers: Answer[] = []
+      if (!answered) return all(error ?? `gh answered no GraphQL data: ${ran.stdout.slice(0, 200)}`)
+      const said = (alias: string) => answered.errors?.find((e) => e.path?.[0] === alias)?.message
+      const branches: Answer[] = []
       for (const [i, a] of asks.entries()) {
         const repo = answered.data[`b${i}`]
-        if (!repo) {
-          const said = answered.errors?.find((e) => e.path?.[0] === `b${i}`)?.message
-          answers.push({ error: (said ?? error ?? `GitHub on ${host} answered nothing for ${a.owner}/${a.name}`).slice(0, 500) })
+        if (!repo?.pullRequests) {
+          branches.push({ error: (said(`b${i}`) ?? error ?? `GitHub on ${host} answered nothing for ${a.owner}/${a.name}`).slice(0, 500) })
           continue
         }
         let mine: Pr | null = null
@@ -410,20 +487,23 @@ const start: Start = (ctx) => {
           if (halted()) return undefined
         }
         if (halted()) return undefined
-        answers.push({ pr: mine })
+        branches.push({ pr: mine })
       }
-      return answers
+      const prs = refs.map((r, j): PrAnswer => {
+        const node = answered.data[`p${j}`]?.pullRequest
+        return node ? { pr: prOf(node) } : { error: (said(`p${j}`) ?? error ?? `GitHub on ${host} answered nothing for ${r.owner}/${r.repo}#${r.number}`).slice(0, 500) }
+      })
+      return { branches, prs }
     } catch (err) {
       if (halted()) return undefined
-      const error = (err as Error).message.slice(-500)
-      return asks.map(() => ({ error }))
+      return all((err as Error).message.slice(-500))
     }
   }
 
   /** Records an answer when it changed, and when the branch is due next: whether it changed. A first answer since the start starts the streak. */
   const record = async ({ dir, branch }: Branch, answer: Answer): Promise<boolean> => {
     const key = keyOf(dir, branch)
-    const before = state()[key]
+    const before = state().branches[key]
     const changed = !sameAnswer(before, answer)
     if (changed && 'error' in answer) await ctx.streams.append('seen', {}, 'f', { dir, branch, error: answer.error })
     if (changed && 'pr' in answer) await ctx.streams.append('seen', {}, 'p', { dir, branch, pr: answer.pr })
@@ -433,24 +513,50 @@ const start: Start = (ctx) => {
     return changed
   }
 
-  /** Asks about the branches, `CHUNK` per query and host, once any round in flight is done: how many changed. A halt stops it before it records anything more. */
-  const askAbout = (branches: Branch[]): Promise<number> => {
+  /**
+   * Records what GitHub said of a pull request a message links when it changed, and each time of a closed one, whose
+   * next ask is timed from its latest fact; and when it is due next: whether it changed. A failed ask backs off by
+   * `BACKOFF`, and keeps what was seen before it.
+   */
+  const recordPr = async (ref: Ref, answer: PrAnswer): Promise<boolean> => {
+    if ('error' in answer) {
+      prErrors.set(ref.id, answer.error)
+      const failed = (prDue.get(ref.id)?.failed ?? -1) + 1
+      prDue.set(ref.id, { at: Date.now() + BACKOFF[Math.min(failed, BACKOFF.length - 1)], failed })
+      return false
+    }
+    prErrors.delete(ref.id)
+    const changed = JSON.stringify(state().prs[ref.id]?.pr) !== JSON.stringify(answer.pr)
+    if (changed || answer.pr.state === 'CLOSED') await ctx.streams.append('seen', {}, 'u', { url: ref.url, pr: answer.pr })
+    prDue.set(ref.id, { at: Date.now() + waitOf(periodMs(settings().every), answer.pr, 0), failed: 0 })
+    return changed
+  }
+
+  /**
+   * Asks about the branches and the pull requests, `CHUNK` per query and host, once any round in flight is done: how
+   * many changed. A halt stops it before it records anything more.
+   */
+  const askAbout = (branches: Branch[], refs: Ref[]): Promise<number> => {
     const asked = queue.then(async () => {
       let changed = 0
-      const byHost = new Map<string, (Branch & Repo)[]>()
+      const byHost = new Map<string, { asks: (Branch & Repo)[]; refs: Ref[] }>()
+      const at = (host: string) => byHost.get(host) ?? byHost.set(host, { asks: [], refs: [] }).get(host)!
       for (const b of branches) {
         const repo = await repoOf(b.dir)
         if (halted()) return changed
         if ('error' in repo) changed += Number(await record(b, repo))
-        else byHost.set(repo.host, [...(byHost.get(repo.host) ?? []), { ...b, ...repo }])
+        else at(repo.host).asks.push({ ...b, ...repo })
       }
+      for (const r of refs) at(r.host).refs.push(r)
       for (const [host, all] of byHost) {
-        for (let from = 0; from < all.length; from += CHUNK) {
+        for (let from = 0; from < all.asks.length + all.refs.length; from += CHUNK) {
           if (halted()) return changed
-          const asks = all.slice(from, from + CHUNK)
-          const answers = await askHost(host, asks)
+          const asks = all.asks.slice(from, from + CHUNK)
+          const some = all.refs.slice(Math.max(0, from - all.asks.length), Math.max(0, from + CHUNK - all.asks.length))
+          const answers = await askHost(host, asks, some)
           if (!answers) return changed
-          for (const [i, a] of asks.entries()) changed += Number(await record(a, answers[i]))
+          for (const [i, a] of asks.entries()) changed += Number(await record(a, answers.branches[i]))
+          for (const [j, r] of some.entries()) changed += Number(await recordPr(r, answers.prs[j]))
         }
       }
       return changed
@@ -469,11 +575,33 @@ const start: Start = (ctx) => {
   }
 
   const onBoard = () => branchesOf(placedOn(ctx.board()))
+
+  /** When a pull request a message links is due: never once merged; a closed one `CLOSED_MS` after its latest fact at the soonest; else as its last ask set. */
+  const prDueAt = (id: string): number => {
+    const known = state().prs[id]
+    if (known?.pr.state === 'MERGED') return Infinity
+    const next = prDue.get(id)?.at ?? 0
+    return known?.pr.state === 'CLOSED' ? Math.max(known.at + CLOSED_MS, next) : next
+  }
+
+  /** Forgets the pull requests no one read within `WANTED_MS`. */
+  const forgetUnread = (now: number) => {
+    for (const [id, { at }] of wanted) if (now - at >= WANTED_MS) wanted.delete(id)
+    for (const id of [...prDue.keys()]) if (!wanted.has(id)) prDue.delete(id)
+    for (const id of [...prErrors.keys()]) if (!wanted.has(id)) prErrors.delete(id)
+  }
+
+  /** The pull requests read lately that no branch on the board already asks about. */
+  const unheld = (): Ref[] => {
+    const held = new Set(Object.entries(state().branches).flatMap(([key, seen]) => (due.has(key) && seen.pr ? [idOf(seen.pr.url)] : [])))
+    return [...wanted.values()].flatMap(({ ref }) => (held.has(ref.id) ? [] : [ref]))
+  }
+
   let ticking = false
 
   return {
     launch: () => ({ systemPrompt: [NAMING] }),
-    reduce: { seen: { init: {}, step } },
+    reduce: { seen: { init: { branches: {}, prs: {} }, step } },
     slots: {
       tick: async () => {
         if (ticking) return
@@ -482,26 +610,46 @@ const start: Start = (ctx) => {
           const now = Date.now()
           const branches = onBoard()
           forgetGone(branches)
+          forgetUnread(now)
           const dueNow = branches.filter((b) => (due.get(keyOf(b.dir, b.branch))?.at ?? 0) <= now + DUE_SLACK_MS)
-          if (dueNow.length) await askAbout(dueNow)
+          const prs = unheld().filter((r) => prDueAt(r.id) <= now + DUE_SLACK_MS)
+          if (dueNow.length || prs.length) await askAbout(dueNow, prs)
         } finally {
           ticking = false
         }
       },
     },
-    folds: { card: foldCard },
+    folds: { card: foldCard, board: () => ({ x: { prs: [] } }) },
+    views: {
+      /** A message's link to a pull request, as the stream says it now, and noted as read: never a call out. A key no pull request's URL makes is left out, drawn as its link. */
+      pr: (keys: string[]) => {
+        const now = Date.now()
+        const { prs } = state()
+        return Object.fromEntries(
+          keys.flatMap((key) => {
+            const ref = refOf(key)
+            if (!ref) return []
+            wanted.set(ref.id, { ref, at: now })
+            const known = prs[ref.id]
+            return [[key, { name: `${ref.repo}#${ref.number}`, ...(known && { badges: [linkBadge(known.pr, prErrors.get(ref.id))] }) }]]
+          }),
+        )
+      },
+    },
     board: turnsEnded,
     verbs: {
-      ask: async ({ branches }: { branches: Branch[] }) => ({ changed: await askAbout(branches) }),
+      ask: async ({ branches }: { branches: Branch[] }) => ({ changed: await askAbout(branches, []) }),
       'ask-now': async () => {
         const branches = onBoard()
-        await askAbout(branches)
-        return halted() ? { t: 'error', code: 'unavailable', message: 'pr-status stopped while it asked: ask again once it runs' } : { asked: branches.length }
+        forgetUnread(Date.now())
+        const prs = unheld().filter((r) => state().prs[r.id]?.pr.state !== 'MERGED')
+        await askAbout(branches, prs)
+        return halted() ? { t: 'error', code: 'unavailable', message: 'pr-status stopped while it asked: ask again once it runs' } : { asked: branches.length, pulls: prs.length }
       },
     },
     reads: {
       status: () => {
-        const branches = Object.values(state()).filter((seen) => due.has(keyOf(seen.dir, seen.branch)))
+        const branches = Object.values(state().branches).filter((seen) => due.has(keyOf(seen.dir, seen.branch)))
         const failing = branches.filter((seen) => seen.error !== undefined && !notOnGitHub(seen.error))
         if (!failing.length) {
           const off = branches.filter((seen) => seen.error !== undefined).length
@@ -515,11 +663,19 @@ const start: Start = (ctx) => {
         }
       },
       prs: () => ({
-        branches: Object.values(state())
+        branches: Object.values(state().branches)
           .sort((a, b) => b.at - a.at)
           .map((seen) => {
             const next = due.get(keyOf(seen.dir, seen.branch))
             return { ...seen, ...(next && { dueAt: next.at }) }
+          }),
+        pulls: [...wanted.values()]
+          .sort((a, b) => b.at - a.at)
+          .map(({ ref, at }) => {
+            const known = state().prs[ref.id]
+            const error = prErrors.get(ref.id)
+            const next = prDueAt(ref.id)
+            return { url: ref.url, readAt: at, ...(known && { at: known.at, pr: known.pr }), ...(error && { error }), ...(Number.isFinite(next) && { dueAt: next }) }
           }),
       }),
     },

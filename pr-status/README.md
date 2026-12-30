@@ -1,7 +1,8 @@
 # PR status
 
 A badge on a worker's card naming the pull request of its branch, where it stands (open, draft, merged or closed) and
-its review, linking to it on GitHub, and a second one while its checks fail or still run.
+its review, linking to it on GitHub, and a second one while its checks fail or still run. And wherever a message links a
+pull request, the link names it and says where it stands.
 
 ## What it adds
 
@@ -25,22 +26,57 @@ checks say nothing.
 | --- | --- |
 | ![A worker's head with its pull request](shots/head-light.png) | ![A worker's head with its pull request](shots/head-dark.png) |
 
+### Messages
+
+**Every pull request a message links**, on the tower page and on the phone, which host the same Messages view: a link
+written as the bare URL reads `widgets#412`, a link with words of its own keeps them, and after either comes a lamp
+and one word saying where it stands. The word is what needs a look first: `checks failing`, `checks running` or
+`changes requested`, else `open`, `draft`, `merged` or `closed`. Its tip has the number and title, where it stands with
+its review and checks, and the repo it opens in. Messages written before it was installed show it too: writers change
+nothing.
+
+| Light | Dark |
+| --- | --- |
+| ![Messages in a channel, each pull request link followed by where it stands](shots/messages-light.png) | ![Messages in a channel, each pull request link followed by where it stands](shots/messages-dark.png) |
+
+A link first read shows with no word until pr-status has asked GitHub, within 30 seconds; the message shows it when
+Messages reads again, as a new message arrives or the channel is opened.
+
 ### Tower 3D
 
-The badges in the head of a worker's desk panel.
+The badges in the head of a worker's desk panel. Tower 3D shows no messages.
 
 ### The `tower` command
 
 Workers aren't told about the badge: it keeps itself current, asked again as a worker's turn ends, so a worker has
-nothing to do for it. `tower x pr-status prs` lists every branch it has asked about, with its pull request, none, or
-why GitHub couldn't be asked, and when it asks next (`dueAt`); `tower x pr-status ask-now` asks about every
-branch at once.
+nothing to do for it. `tower m read` says where each pull request a message links stands, a line after the message's
+words:
+
+```
+m2 · at #releases · by HOLMES-42 · Dec 29, 09:45 PM (19s ago)
+  Landed on main: https://github.com/acme/widgets/pull/412 (search keeps its filters across reloads).
+  ↳ pr: widgets#412 merged · #412 Search keeps its filters across reloads
+m4 · at #releases · by HOLMES-42 · Dec 29, 09:45 PM (16s ago)
+  Ready for review: https://github.com/acme/widgets/pull/418, the export dialog remembers its last format.
+  ↳ pr: widgets#418 checks running · #418 The export dialog remembers its last format
+m6 · at #releases · by HOLMES-42 · Dec 29, 09:45 PM (13s ago)
+  Superseded: [the first attempt](https://github.com/acme/widgets/pull/405). The old route stays in https://github.com/acme/widgets/pull/409, and CSV export is https://github.com/acme/widgets/pull/421.
+  ↳ pr: widgets#405 closed · #405 Keep filters in the URL
+  ↳ pr: widgets#409 open · #409 Keep filters across reloads, old route kept
+  ↳ pr: widgets#421 checks failing · #421 Export to CSV
+```
+
+`tower x pr-status prs` lists every branch it has asked about, with its pull request, none, or why GitHub couldn't be
+asked, and when it asks next (`dueAt`), and every pull request a message links that someone read in the last ten
+minutes, the same way. `tower x pr-status ask-now` asks about every branch and each of those pull requests not merged at
+once.
 
 ### Workers' system prompt
 
 Every worker started, resumed or forked on a floor where it is on is told to name a pull request by its full link
 (`https://github.com/<owner>/<repo>/pull/<n>`) when it addresses the user and in messages, never by `#<n>` alone: a
-bare number can't be opened, and beside several repos' pull requests it can mean the wrong one.
+bare number can't be opened, and beside several repos' pull requests it can mean the wrong one. A full link is also
+what Messages names and says where it stands.
 
 ## Add it
 
@@ -124,6 +160,27 @@ badge; one that fails after an answer keeps the badge it had, and an open pull r
 Every worker in the same worktree shows the same pull request, and a worker that has gone home keeps its badges while
 its card is on the board.
 
+**Pull requests in messages.** Its manifest claims GitHub's pull request URLs,
+`https://github.com/:owner/:repo/pull/:n`, as subjects of its kind `pr`, so the tower reads each such link in a message
+as `pr-status.pr:board/github.com/<owner>/<repo>/<n>` (a trailing slash, query or fragment gives the same key). As
+the tower reads messages, it asks pr-status's view of those keys what to say of them: the view answers from the
+stream at once, never asking GitHub, and notes that someone read each just now. Its tick then asks about the ones read
+in the last ten minutes, in the same query as the branches, each an alias asking for the pull request by number: still
+one point of the rate limit per 20. With nothing read, nothing is asked.
+
+- A pull request not seen yet is asked at the next tick.
+- An open one is asked as a branch's is: every `every`, and every 30 seconds while its checks run.
+- A merged one is never asked again: what GitHub said is kept, and GitHub can't unmerge.
+- A closed one can be reopened, so it is asked again at most every 30 minutes while it is read, timed from its
+  latest fact, so a restart doesn't ask early.
+- One a branch on the board holds, as a worker's pull request, is that branch's to ask about.
+- One GitHub won't say (a repo gone, private or out of reach) waits 5, 15, then 30 minutes between asks, and keeps
+  what was seen before it, its tip saying so.
+
+What GitHub said of one is appended to `seen` as a `u` fact, by the url it was asked by, when it changed and each time
+a closed one is asked again: what a branch's `p` fact said of its pull request counts too. Who read what, and when each
+is next due, is kept in memory: a restart asks nothing until someone reads, and answers every read from the stream.
+
 **More than one repo.** A worktree spans its floor's repos, so a worker working in one may have opened a pull request
 from another. Each repo's branch of the worktree is asked about, and its pull request shows on every worker in that
 worktree: with more than one, each badge names its repo (`api #12 open`), the worker's own folder's first, which is
@@ -132,7 +189,9 @@ worktree: with more than one, each badge names its repo (`api #12 open`), the wo
 ## Make it yours
 
 In your copy, `TONE` in `server.ts` says how each state reads, in the tone nearest GitHub's color for it (`ready`, green, for open; `quiet` for a draft; `offered`, blue, for merged, GitHub's purple having no tone; `broken`, red, for closed), `CHECKS_BADGE` which checks get a badge, `BACKOFF` how
-long a branch with no open pull request waits, and `foldCard` writes the badges' words.
+long a branch with no open pull request waits, and `foldCard` writes the badges' words. `linkBadge` says what a
+message's link gets, `WANTED_MS` how long a pull request read stays asked about, and `CLOSED_MS` how often a closed one
+is asked again.
 
 Its imports come from [the library](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#the-library) (`/lib/*.js`), so a copy loads at any path. To typecheck a copy, run [`tower types .`](https://github.com/RegiByte/the-tower/blob/main/docs/extending/library.md#types-outside-the-checkout)
 in it, write a `tsconfig.json` of `{ "extends": "./.tower/tsconfig.json" }`, and add `@types/node`.

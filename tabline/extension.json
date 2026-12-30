@@ -1,6 +1,6 @@
 {
   "id": "tabline",
-  "version": "1.1",
+  "version": "1.2",
   "title": "Tab line",
   "description": "A short line under a worker's card, like a named terminal tab: written by the user or by the worker itself.",
   "requires": { "tower": "2.0" },
@@ -24,7 +24,7 @@
       "module": "tabline.js",
       "export": "set",
       "on": ["card"],
-      "words": { "label": "Name tab", "hint": "A short line of your own under this worker's card" }
+      "words": { "label": "Name tab", "hint": "A short line of your own under this worker's card", "icon": "tab.svg" }
     }
   }
 }

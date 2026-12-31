@@ -133,7 +133,7 @@ export async function mount(host, { tower, board: first, subject, kit, state }) 
   let marks = new Map()
   let stamp = ''
   /** The file open: its repo, path, what `files/stat` said of it, the fragment a link named until it is drawn, and the region drawing it. */
-  let file = /** @type {{ repo: string, path: string, stat?: { size: number, mtime: number, type: string, file: string }, fragment?: string, stale?: boolean, region?: { close(): void, visible?(on: boolean): void } } | undefined} */ (undefined)
+  let file = /** @type {{ repo: string, path: string, stat?: { size: number, mtime: number, type: string, file: string }, fragment?: string, stale?: boolean, region?: { update(subject: import('/lib/board.js').Subject): void, close(): void, visible?(on: boolean): void } } | undefined} */ (undefined)
 
   const keepOpened = () => state.set(`open.${card.id}`, [...opened])
 
@@ -392,6 +392,7 @@ export async function mount(host, { tower, board: first, subject, kit, state }) 
       board = next
       card = at.value
       paint()
+      if (file?.region && file.stat) file.region.update(subjectOf(file.repo, file.path, file.stat))
     },
     visible(on) {
       seen = on

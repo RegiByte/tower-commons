@@ -17,7 +17,9 @@ import { esc } from '/lib/words.js'
  * space by turns. A `file` subject of its worker displayed elsewhere (a link followed in a document) or named by the
  * location is handed to it (`show`), read by its key: its folders opened, a folder scrolled to, a file opened at the
  * link's fragment. Each file it opens it tells the renderer (`kit.showing`), whose location then names it, so a reload,
- * the history and a copied link land on it; the file kept from before opens only when none was handed.
+ * the history and a copied link land on it; the file kept from before opens only when none was handed. The file open
+ * is published on the page's bus (`kit.bus`) while it is on disk, so its head's ⋯ (`kit.menuButton`) opens its subject
+ * menu.
  */
 
 const ID = 'files/explorer'
@@ -107,7 +109,7 @@ export function tab(board, subject) {
   return dirty ? { text: String(dirty), hint: `${dirty} file${dirty === 1 ? '' : 's'} changed in its checkout` } : {}
 }
 
-export async function mount(host, { tower, board: first, subject, kit, state }) {
+export async function mount(host, { tower, board: first, subject, kit, state, scope }) {
   let card = subject.value
   let board = first
   const read = (name, query) => tower.get(`files/${name}/${encodeURIComponent(card.project)}/${encodeURIComponent(card.id)}${query ? `?${new URLSearchParams(query)}` : ''}`)
@@ -245,7 +247,21 @@ export async function mount(host, { tower, board: first, subject, kit, state }) 
     const mark = marks.get(file.repo)?.[file.path]
     const stale = file.stale ? ' · changed on disk <button data-reload>Reload</button>' : ''
     headMeta.innerHTML = file.stat ? `${markHtml(mark)} ${sizeWords(file.stat.size)}${stale}` : 'gone from disk'
-    headActs.innerHTML = file.stat ? fileButtonsHtml(file.stat.file) : ''
+    const acts = file.stat ? `${fileButtonsHtml(file.stat.file)}${kit.menuButton?.(`${scope}/file`, published, `${file.repo}/${file.path}: menu`) ?? ''}` : ''
+    if (acts !== drawnActs) headActs.innerHTML = drawnActs = acts
+  }
+
+  /** The head's buttons as last drawn, drawn again only when they change, so a poll keeps the focus and the menu on them. */
+  let drawnActs = ''
+
+  /** The key of the file open as published on the page's bus, so its subject menu reads it there. */
+  let published
+  /** The file open published on the page's bus as it stands, the one before cleared: none while it is gone from disk. */
+  function publish() {
+    if (published) kit.bus.clear(published)
+    const open = file?.stat && subjectOf(file.repo, file.path, file.stat)
+    published = open?.key
+    if (open) kit.bus.publish(open, `card:${card.id}`)
   }
 
   /** The file `path` of `repo` as a `file` subject, as `files/stat` describes it, at `fragment` when one is named. */
@@ -273,6 +289,7 @@ export async function mount(host, { tower, board: first, subject, kit, state }) 
     file = { repo, path, stat, ...(fragment && { fragment }) }
     state.set(`file.${card.id}`, { repo, path })
     kit.showing?.(subjectOf(repo, path, stat, fragment))
+    publish()
     fx.classList.add('reading')
     drawHead()
     drawFile()
@@ -327,6 +344,7 @@ export async function mount(host, { tower, board: first, subject, kit, state }) 
     const big = Math.max(now?.size ?? 0, file.stat?.size ?? 0) > FOLLOW_BYTES
     file.stat = now
     if (changed && big) file.stale = true
+    if (changed) publish()
     drawHead()
     if (changed && !big) drawFile()
   }
@@ -407,6 +425,7 @@ export async function mount(host, { tower, board: first, subject, kit, state }) 
       closed = true
       clearTimeout(timer)
       file?.region?.close()
+      if (published) kit.bus.clear(published)
     },
   }
 }

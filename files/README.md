@@ -16,7 +16,8 @@ code highlighted as VS Code draws it.
 **The tree and the file open from it.** The tree is the worker's own checkout, each repo a root. What git ignores is
 dimmed, and what git sees changed is marked (`M`, `A`, `D`, `R`, `U` untracked, `C` in conflict), with a dot on a
 folder holding any. A file opens read-only beside the tree, with buttons that show it in Finder and open it in your
-editor. Code is highlighted by [Shiki](https://shiki.style) with VS Code's grammars and Light+ and Dark+ themes.
+editor, and the ⋯ of its menu where the renderer draws one: its path copied, and "Open with", the views that can draw
+its type, the pick kept for every file of that type. Code is highlighted by [Shiki](https://shiki.style) with VS Code's grammars and Light+ and Dark+ themes.
 
 | Light | Dark |
 | --- | --- |

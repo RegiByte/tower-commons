@@ -1,6 +1,6 @@
 {
   "id": "files",
-  "version": "1.2",
+  "version": "1.3",
   "title": "Files",
   "description": "A worker's checkout as a tree in its tabs, what git sees changed marked, and a file opened beside it, drawn by the view its type picks: code highlighted as VS Code draws it, the rest by the tower's views by type.",
   "requires": { "tower": "2.0" },
@@ -108,7 +108,7 @@
       "on": ["card"],
       "shows": ["file"],
       "scales": ["pane", "cell"],
-      "needs": ["region", "toast"],
+      "needs": ["region", "bus", "toast"],
       "regions": ["file.open"],
       "words": { "label": "Files", "hint": "the worker's checkout as a tree, and a file opened beside it" },
       "keys": ["Ctrl+Shift+5"]

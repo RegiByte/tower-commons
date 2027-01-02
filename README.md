@@ -15,6 +15,7 @@ offered through its `registries` extension.
 - [`handoff`](handoff/): a skill that teaches workers to leave a handoff note when they stop partway.
 - [`harbor`](harbor/): a theme for the tower page, a cool palette in both schemes; pick it with
   `renderers.page.theme: "harbor/harbor"`.
+- [`hire-for`](hire-for/): start a worker on a message and stay in the conversation.
 - [`narrate`](narrate/): workers' short memos said aloud, and Listen on drafts, shown files and sections, in a voice
   a command you choose gives.
 - [`pr-status`](pr-status/): a badge on a worker's card naming its branch's pull request and where it stands, and the

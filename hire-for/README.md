@@ -11,3 +11,6 @@ reloading the tab ends the watch.
 Requires tower API 2.212 and a renderer that offers the message menu and the standard hire dialog.
 The tower page provides both in Messages. Tower 3D supports the dialog when a view supplies the
 message menu. Its built-in Reviews tab has separate actions.
+
+The phone lists the command in its touch menu. It directs you to the tower page because the phone
+cannot open the hire dialog from a message.

@@ -1,0 +1,16 @@
+{
+  "id": "hire-for",
+  "title": "Hire for this",
+  "version": "1.0",
+  "description": "Start a worker from a message without leaving the conversation.",
+  "requires": { "tower": "2.193" },
+  "client": "client",
+  "commands": {
+    "hire": {
+      "module": "hire.js",
+      "export": "hire",
+      "on": ["message"],
+      "words": { "label": "Hire for this", "hint": "Start a worker on this message and stay here", "icon": "plus" }
+    }
+  }
+}

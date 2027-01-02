@@ -17,7 +17,7 @@ const notifyWhenReady = (tower, kit, id) => {
 }
 
 export function hire({ tower, target, kit }) {
-  if (!kit.hire) return kit.toast('Hire for this needs a tower and renderer with CommandKit.hire. Update the tower and reload.')
+  if (!kit.hire) return kit.toast('This renderer cannot hire from messages. Open the message on the tower page.')
   const message = `m${target.value.n}`
   const opened = kit.hire({
     prompt: `Look up message ${message} with \`tower m read ${message}\` and act on what it says.`,

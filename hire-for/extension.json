@@ -3,7 +3,7 @@
   "title": "Hire for this",
   "version": "1.0",
   "description": "Start a worker from a message without leaving the conversation.",
-  "requires": { "tower": "2.193" },
+  "requires": { "tower": "2.%NEXT:tower%" },
   "client": "client",
   "commands": {
     "hire": {

@@ -1,6 +1,4 @@
 import { findCard } from '/lib/board.js'
-import { wireSpawn } from '/lib/spawn.js'
-import { esc } from '/lib/words.js'
 
 const statusMessage = ({ callsign, status }) => {
   if (status === 'blocked') return `${callsign} needs your attention to finish starting`
@@ -18,43 +16,13 @@ const notifyWhenReady = (tower, kit, id) => {
   })
 }
 
-export function hire({ tower, board, target, kit }) {
-  const dialog = document.createElement('dialog')
-  dialog.setAttribute('aria-label', 'New worker')
-  dialog.className = 'spawn'
-  Object.assign(dialog.style, { padding: '0', width: 'fit-content', maxWidth: 'none', maxHeight: 'none', background: 'var(--panel)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: 'var(--radius-card)' })
-  document.body.append(dialog)
-
-  const removeIfClosed = () => {
-    if (spawn.state().t === 'closed') dialog.remove()
-  }
-  const started = (id) => {
-    removeIfClosed()
-    notifyWhenReady(tower, kit, id)
-  }
-  let saving = false
-  const spawn = wireSpawn(dialog, {
-    board: () => board,
-    run: (call, body) => tower.run(call, body),
-    sign: (floor) => esc(floor.name),
-    upload: (name, data) => tower.call('upload', { name, data }).then((r) => r.path),
-    unsent: (words) => {
-      saving = true
-      return tower.call('spawn/unsent', words).finally(() => {
-        saving = false
-        // The form reopens on the same dialog if no keeper could save the edits.
-        setTimeout(removeIfClosed, 0)
-      })
-    },
-    dismissed: () => {
-      if (!saving) dialog.remove()
-    },
-    shown: () => {},
-    started,
-    startedBehind: started,
-    toast: kit.toast,
-  })
+export function hire({ tower, target, kit }) {
+  if (!kit.hire) return kit.toast('Hire for this needs a tower and renderer with CommandKit.hire. Update the tower and reload.')
   const message = `m${target.value.n}`
-  const text = `Look up message ${message} with \`tower m read ${message}\` and act on what it says.`
-  spawn.dispatch({ type: 'open', text, from: { subject: target.key, title: message, text } })
+  const opened = kit.hire({
+    prompt: `Look up message ${message} with \`tower m read ${message}\` and act on what it says.`,
+    from: { subject: target.key, title: message },
+    started: (id) => notifyWhenReady(tower, kit, id),
+  })
+  if (!opened) kit.toast('Finish the open hire or check that a floor can start workers.')
 }

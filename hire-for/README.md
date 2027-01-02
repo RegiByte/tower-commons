@@ -1,13 +1,13 @@
 # Hire for this
 
 Open a message’s ⋯ menu and choose **Hire for this**. The new worker form starts with an editable
-prompt pointing at the message by number. Pick a floor, adjust the hire as usual and press Start.
-The conversation stays in place. A dismissible notice names the worker once it leaves the booting state
-or reports a failed start.
+prompt pointing at the message by number. Messages have no floor of their own, so pick a floor,
+adjust the hire and press **Start**. The conversation stays in place.
 
-The command requires tower API 2.%NEXT:tower% and uses the renderer’s own hire dialog on renderers with message menus, including the tower page
-and Tower 3D. Messages have no floor of their own. The form offers the floor picker and the standard
-hire fields. Start and stay keeps the form open and starts a separate watch for each worker.
+**Start and stay** clears the prompt and keeps the form open for another hire. Each hire gets a
+separate dismissible notice when the worker is ready, needs attention or fails to start. Closing or
+reloading the tab ends the watch.
 
-The notice follows the live board in the tab where you hired the worker. Closing or reloading that tab
-ends the watch.
+Requires tower API 2.212 and a renderer that offers the message menu and the standard hire dialog.
+The tower page provides both in Messages. Tower 3D supports the dialog when a view supplies the
+message menu. Its built-in Reviews tab has separate actions.

@@ -2,15 +2,19 @@ import { findCard } from '/lib/board.js'
 import { wireSpawn } from '/lib/spawn.js'
 import { esc } from '/lib/words.js'
 
+const statusMessage = ({ callsign, status }) => {
+  if (status === 'blocked') return `${callsign} needs your attention to finish starting`
+  if (['failed', 'lost', 'exited'].includes(status)) return `${callsign} could not start (${status})`
+  return `${callsign} is ready`
+}
+
 const notifyWhenReady = (tower, kit, id) => {
   const stop = tower.subscribe((board) => {
     const card = findCard(board, id)
     if (!card || card.status === 'booting') return
     // subscribe delivers the current board before it returns the unsubscribe function.
     queueMicrotask(() => stop())
-    const failed = ['failed', 'lost', 'exited'].includes(card.status)
-    const message = failed ? `${card.callsign} could not start (${card.status})` : `${card.callsign} is ready`
-    const notice = kit.notice(message, { label: 'Dismiss', run: () => notice.close() })
+    const notice = kit.notice(statusMessage(card), { label: 'Dismiss', run: () => notice.close() })
   })
 }
 
